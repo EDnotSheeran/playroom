@@ -21,6 +21,7 @@ import {
   Play,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +42,16 @@ const avatarUrl = "https://avatars.githubusercontent.com/u/55529750?v=4";
 const FAVORITES_KEY = "playroom:favorites";
 const PREFERENCES_KEY = "playroom:preferences";
 const LANGUAGE_KEY = "playroom:language";
+
+const springTransition = { type: "spring" as const, stiffness: 320, damping: 26 };
+const pageEntrance = {
+  hidden: { opacity: 0, y: 24, scale: 0.985 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { ...springTransition, staggerChildren: 0.075 } },
+};
+const itemEntrance = {
+  hidden: { opacity: 0, y: 18, scale: 0.97 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: springTransition },
+};
 type Language = "en" | "pt-BR";
 const dictionaries: Record<Language, Record<string, string>> = {
   en: englishDictionary,
@@ -122,6 +133,9 @@ export function Dashboard({ games, version }: DashboardProps) {
   const [search, setSearch] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const prefersReducedMotion = useReducedMotion();
+  const entranceVariants = prefersReducedMotion ? undefined : pageEntrance;
+  const itemVariants = prefersReducedMotion ? undefined : itemEntrance;
 
   useEffect(() => {
     const storedLanguage = window.localStorage.getItem(LANGUAGE_KEY);
@@ -195,9 +209,9 @@ export function Dashboard({ games, version }: DashboardProps) {
   const totalCount = achievements.length;
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
+    <motion.div className="min-h-svh bg-background text-foreground" initial={prefersReducedMotion ? false : "hidden"} animate="visible" variants={entranceVariants}>
       <div className="mx-auto flex min-h-svh w-full max-w-[1600px]">
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex xl:w-64 xl:px-5 xl:py-7">
+        <motion.aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex xl:w-64 xl:px-5 xl:py-7" initial={prefersReducedMotion ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={springTransition}>
           <Link href="/" className="mb-14 flex items-center gap-3 px-2" aria-label="Playroom home">
             <img src={withBasePath("/icon.svg")} alt="" className="size-9 rounded-xl" />
             <span className="font-heading text-[19px] font-bold tracking-[-0.07em]">
@@ -245,10 +259,10 @@ export function Dashboard({ games, version }: DashboardProps) {
               <ArrowUpRight className="size-4 text-muted-foreground" />
             </a>
           </div>
-        </aside>
+        </motion.aside>
 
         <main className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-background/90 px-4 backdrop-blur-xl sm:h-[72px] sm:px-6 lg:px-8 xl:px-10">
+          <motion.header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-background/90 px-4 backdrop-blur-xl sm:h-[72px] sm:px-6 lg:px-8 xl:px-10" initial={prefersReducedMotion ? false : { opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...springTransition, delay: 0.08 }}>
             <Link href="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="Playroom home">
               <img src={withBasePath("/icon.svg")} alt="" className="size-8 rounded-lg" />
               <span className="font-heading text-base font-bold tracking-[-0.07em]">PLAY<span className="text-primary">ROOM</span></span>
@@ -265,7 +279,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                 <Settings />
               </Button>
             </div>
-          </header>
+          </motion.header>
 
           <div className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 sm:pb-8 sm:pt-9 lg:px-8 xl:px-10 2xl:px-12">
             <div className="mb-6 sm:hidden">
@@ -277,14 +291,15 @@ export function Dashboard({ games, version }: DashboardProps) {
 
             {activeItem === "Discover" && (
               <>
-                <section className="mb-7 flex flex-wrap items-end justify-between gap-4">
+                <motion.section className="mb-7 flex flex-wrap items-end justify-between gap-4" initial={prefersReducedMotion ? false : "hidden"} animate="visible" variants={itemVariants}>
                   <div>
                     <div className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground"><span className="h-px w-5 bg-primary" /> {t("THE ARCADE IS YOURS")}</div>
                     <h1 className="font-heading text-[clamp(2rem,5vw,2.875rem)] font-semibold leading-tight tracking-[-0.065em]">{t("Ready, player")}<span className="text-primary">.</span></h1>
                     <p className="mt-2 text-sm text-muted-foreground">{t("Your next favorite game is just around the corner.")}</p>
                   </div>
                   <Badge variant="outline" className="gap-2 rounded-full border-border px-3 py-1.5 font-mono text-[9px] font-normal tracking-[0.12em] text-muted-foreground"><span className="size-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" /> {t("PERSONAL ARCADE")}</Badge>
-                </section>
+                </motion.section>
+                <motion.div variants={itemVariants}>
                 <Card className="relative isolate mb-9 min-h-[250px] overflow-hidden rounded-2xl border-border bg-card shadow-none sm:mb-12 sm:min-h-[285px]">
                   <div className="pointer-events-none absolute -right-12 -top-40 size-[440px] rounded-full bg-primary/10 blur-[100px]" />
                   <div className="pointer-events-none absolute right-[8%] top-1/2 hidden size-[220px] -translate-y-1/2 items-center justify-center xl:flex">
@@ -302,10 +317,11 @@ export function Dashboard({ games, version }: DashboardProps) {
                   </CardContent>
                   <span className="absolute bottom-5 right-6 font-mono text-[10px] text-muted-foreground">01 <span className="text-muted-foreground/50">/ 01</span></span>
                 </Card>
+                </motion.div>
               </>
             )}
 
-            <section>
+            <motion.section key={activeItem} initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={springTransition}>
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground"><span className="h-px w-5 bg-primary" /> {t(activeItem === "Achievements" ? "YOUR PROGRESS" : activeItem === "Favorites" ? "SAVED FOR LATER" : "THE COLLECTION")}</div>
@@ -323,11 +339,12 @@ export function Dashboard({ games, version }: DashboardProps) {
 
               {activeItem === "Achievements" ? (
                 achievements.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <motion.div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" variants={itemVariants} initial="hidden" animate="visible">
                     {achievements.map((achievement) => {
                       const percent = achievement.target > 0 ? Math.round((achievement.progress / achievement.target) * 100) : 0;
                       return (
-                        <Card key={`${achievement.gameSlug}:${achievement.id}`} className={`rounded-xl border-border bg-card shadow-none ${achievement.unlocked ? "border-primary/35" : ""}`}>
+                        <motion.div key={`${achievement.gameSlug}:${achievement.id}`} variants={itemVariants} whileHover={prefersReducedMotion ? undefined : { y: -5, scale: 1.015 }} transition={springTransition}>
+                        <Card className={`rounded-xl border-border bg-card shadow-none ${achievement.unlocked ? "border-primary/35 shadow-[0_0_28px_color-mix(in_oklch,var(--primary)_12%,transparent)]" : ""}`}>
                           <CardContent className="flex gap-3 p-4">
                             <div className={`grid size-11 shrink-0 place-items-center rounded-xl border ${achievement.unlocked ? "border-primary/30 bg-primary/10 text-primary" : "border-border bg-muted text-muted-foreground"}`}>
                               {achievement.unlocked ? <Trophy className="size-5" /> : <LockKeyhole className="size-5" />}
@@ -354,16 +371,18 @@ export function Dashboard({ games, version }: DashboardProps) {
                             </div>
                           </CardContent>
                         </Card>
+                        </motion.div>
                       );
                     })}
-                  </div>
+                  </motion.div>
                 ) : (
                   <EmptyState icon="trophy" title={t("Your achievements await.")} description={t("Play a game to start unlocking achievements. Your progress will appear here automatically.")} />
                 )
               ) : visibleGames.length > 0 ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:gap-5">
-                  {visibleGames.map((game) => (
-                    <Card key={game.slug} className="relative overflow-hidden rounded-xl border-border bg-card py-0 shadow-none transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_40px_color-mix(in_oklch,var(--primary)_8%,transparent)]">
+                <motion.div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:gap-5" variants={itemVariants} initial="hidden" animate="visible">
+                  {visibleGames.map((game, index) => (
+                    <motion.div key={game.slug} variants={itemVariants} custom={index} whileHover={prefersReducedMotion ? undefined : { y: -8, scale: 1.025 }} whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }} transition={springTransition}>
+                    <Card className="relative overflow-hidden rounded-xl border-border bg-card py-0 shadow-none transition-all duration-300 hover:border-primary/50 hover:shadow-[0_18px_48px_color-mix(in_oklch,var(--primary)_18%,transparent)]">
                       <Link href={`/play/${game.slug}/`} className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <div className="relative aspect-[16/9] overflow-hidden bg-muted">
                           {game.cover ? <img src={withBasePath(game.cover)} alt={`${game.title} cover`} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_45%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent_62%)] text-primary"><Gamepad2 className="size-14 stroke-[1.1]" /></div>}
@@ -383,8 +402,9 @@ export function Dashboard({ games, version }: DashboardProps) {
                         <Heart className={`size-4 ${favorites.includes(game.slug) ? "fill-primary text-primary" : ""}`} />
                       </Button>
                     </Card>
+                    </motion.div>
                   ))}
-                </div>
+                </motion.div>
               ) : (
                 <EmptyState
                   icon={activeItem === "Favorites" ? "heart" : search ? "search" : "gamepad"}
@@ -394,7 +414,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                   actionLabel={t(activeItem === "Favorites" ? "Explore games" : "Clear search")}
                 />
               )}
-            </section>
+            </motion.section>
 
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 font-mono text-[9px] tracking-[0.1em] text-muted-foreground/70">
               <span>© 2026 PLAYROOM</span>
@@ -403,18 +423,19 @@ export function Dashboard({ games, version }: DashboardProps) {
             </footer>
           </div>
 
-          <nav className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-30 mx-auto grid max-w-[560px] grid-cols-4 rounded-full border border-border/80 bg-card/90 px-3 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.2)] backdrop-blur-2xl lg:hidden" aria-label={t("Mobile navigation")}>
+          <motion.nav className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-30 mx-auto grid max-w-[560px] grid-cols-4 rounded-full border border-border/80 bg-card/90 px-3 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.2)] backdrop-blur-2xl lg:hidden" aria-label={t("Mobile navigation")} initial={prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ ...springTransition, delay: 0.2 }}>
             {navigation.map(({ label, icon: Icon }) => (
               <Button key={label} variant="ghost" onClick={() => { setActiveItem(label); setSearch(""); }} aria-current={activeItem === label ? "page" : undefined} className={`h-12 flex-col gap-1 rounded-full px-1 text-[9px] transition-colors ${activeItem === label ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/70"}`}>
                 <Icon className="size-[18px]" />
                 <span>{t(label)}</span>
               </Button>
             ))}
-          </nav>
+          </motion.nav>
 
+          <AnimatePresence>
           {settingsOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
-              <section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-6">
+            <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" initial={prefersReducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
+              <motion.section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-6" initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }} transition={springTransition}>
                 <div className="mb-6 flex items-start justify-between gap-4">
                   <div>
                     <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-primary"><Settings className="size-3.5" /> PLAYROOM</div>
@@ -438,12 +459,13 @@ export function Dashboard({ games, version }: DashboardProps) {
                     </div>
                   </div>
                 </div>
-              </section>
-            </div>
+              </motion.section>
+            </motion.div>
           )}
+          </AnimatePresence>
         </main>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
