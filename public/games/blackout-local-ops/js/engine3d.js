@@ -90,7 +90,7 @@ function ensureInstance(canvas, mapName, map) {
   const scene = new THREE.Scene();
   scene.background = sharedArena.background;
   scene.fog = sharedArena.fog;
-  for (const child of [...sharedArena.children]) scene.add(child);
+  for (const child of sharedArena.children) scene.add(child.clone(true));
 
   const camera = new THREE.PerspectiveCamera(VIEW_FOV, 1, 0.05, 60);
   const weapon = createFirstPersonWeapon();
