@@ -49,7 +49,25 @@ See [public/games/README.md](public/games/README.md) for the complete game folde
 
 ## GitHub Pages
 
-The production workflow deploys the `out/` directory to GitHub Pages whenever changes are pushed to `main`.
+The production workflow deploys the `out/` directory to GitHub Pages only when a semantic-version tag matching `v*.*.*` is pushed (for example, `v0.1.0`). Commits pushed to `main` do not trigger a build or deployment.
+
+## Versioning and releases
+
+PLAYROOM follows Semantic Versioning. The current project version is `0.1.0`, declared in `package.json` and shown in the dashboard. Versions are created manually when a release is approved; commits never create versions automatically.
+
+For each approved release:
+
+1. Update the `version` field in `package.json`.
+2. Move the completed changes from `[Unreleased]` into a dated version section in `CHANGELOG.md`.
+3. Commit those changes to `main`.
+4. Create and push the matching annotated tag. For example:
+
+   ```bash
+   git tag -a v0.1.0 -m "PLAYROOM v0.1.0"
+   git push origin v0.1.0
+   ```
+
+The workflow verifies that the pushed tag matches the version in `package.json` before building and deploying. Only the tag push triggers GitHub Pages.
 
 The repository project site uses:
 
