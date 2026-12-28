@@ -210,7 +210,7 @@ export function Dashboard({ games, version }: DashboardProps) {
           </Link>
 
           <div className="mb-3 px-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">{t("YOUR SPACE")}</div>
-          <nav className="flex flex-col gap-1" aria-label="Main navigation">
+          <nav className="flex flex-col gap-1" aria-label={t("Main navigation")}>
             {navigation.map(({ label, icon: Icon }) => (
               <Button
                 key={label}
@@ -241,7 +241,7 @@ export function Dashboard({ games, version }: DashboardProps) {
               <Avatar className="size-9"><AvatarImage src={avatarUrl} alt="EDnotSheeran" /><AvatarFallback>ED</AvatarFallback></Avatar>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold">EDnotSheeran</span>
-                <span className="mt-0.5 block text-[10px] text-muted-foreground">GitHub profile</span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">{t("GitHub profile")}</span>
               </span>
               <ArrowUpRight className="size-4 text-muted-foreground" />
             </a>
@@ -255,7 +255,7 @@ export function Dashboard({ games, version }: DashboardProps) {
               <span className="font-heading text-base font-bold tracking-[-0.07em]">PLAY<span className="text-primary">ROOM</span></span>
             </Link>
             <div className="hidden font-mono text-[10px] tracking-[0.13em] text-muted-foreground lg:block">
-              {t("YOUR ARCADE")} <span className="mx-2 text-border">/</span><span className="text-foreground">{activeItem.toUpperCase()}</span>
+              {t("YOUR ARCADE")} <span className="mx-2 text-border">/</span><span className="text-foreground">{t(activeItem).toUpperCase()}</span>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="relative hidden w-[230px] sm:block">
@@ -312,7 +312,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                   <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground"><span className="h-px w-5 bg-primary" /> {t(activeItem === "Achievements" ? "YOUR PROGRESS" : activeItem === "Favorites" ? "SAVED FOR LATER" : "THE COLLECTION")}</div>
                   <h1 className="font-heading text-2xl font-semibold tracking-[-0.045em]">{t(activeItem === "Discover" ? "Game library" : activeItem)}</h1>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {activeItem === "Favorites" ? t("Your personal selection of games.") : activeItem === "Achievements" ? `${unlockedCount} of ${totalCount} achievements unlocked across your games.` : activeItem === "My library" ? t("Every game available in your PLAYROOM.") : t("Pick a game and jump right in.")}
+                    {activeItem === "Favorites" ? t("Your personal selection of games.") : activeItem === "Achievements" ? `${unlockedCount} / ${totalCount} ${t("achievements unlocked across your games")}.` : activeItem === "My library" ? t("Every game available in your PLAYROOM.") : t("Pick a game and jump right in.")}
                   </p>
                 </div>
                 {activeItem !== "Achievements" && (
@@ -404,7 +404,7 @@ export function Dashboard({ games, version }: DashboardProps) {
             </footer>
           </div>
 
-          <nav className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-30 mx-auto grid max-w-[560px] grid-cols-4 rounded-full border border-border/80 bg-card/90 px-3 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.2)] backdrop-blur-2xl lg:hidden" aria-label="Mobile navigation">
+          <nav className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-30 mx-auto grid max-w-[560px] grid-cols-4 rounded-full border border-border/80 bg-card/90 px-3 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.2)] backdrop-blur-2xl lg:hidden" aria-label={t("Mobile navigation")}>
             {navigation.map(({ label, icon: Icon }) => (
               <Button key={label} variant="ghost" onClick={() => { setActiveItem(label); setSearch(""); }} aria-current={activeItem === label ? "page" : undefined} className={`h-12 flex-col gap-1 rounded-full px-1 text-[9px] transition-colors ${activeItem === label ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/70"}`}>
                 <Icon className="size-[18px]" />
