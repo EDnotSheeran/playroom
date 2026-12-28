@@ -241,7 +241,7 @@ export function Dashboard({ games, version }: DashboardProps) {
     <motion.div className="min-h-svh bg-background text-foreground" initial={prefersReducedMotion ? false : "hidden"} animate="visible" variants={entranceVariants}>
       <div className="mx-auto flex min-h-svh w-full max-w-[1600px]">
         <motion.aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex xl:w-64 xl:px-5 xl:py-7" initial={prefersReducedMotion ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={springTransition}>
-          <Link href="/" className="mb-14 flex items-center gap-3 px-2" aria-label="Playroom home">
+          <Link href="/" className="mb-14 flex items-center gap-3 rounded-md px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background" aria-label="Playroom home">
             <img src={withBasePath("/icon.svg")} alt="" className="size-9 rounded-xl" />
             <span className="font-heading text-[19px] font-bold tracking-[-0.07em]">
               PLAY<span className="text-primary">ROOM</span>
@@ -279,7 +279,7 @@ export function Dashboard({ games, version }: DashboardProps) {
             <Button variant="ghost" onClick={() => setSettingsOpen(true)} className="h-11 w-full justify-start gap-3 rounded-lg px-3 text-[13px] text-muted-foreground">
               <Settings className="size-[17px]" /> {t("Settings")}
             </Button>
-            <a href={profileUrl} target="_blank" rel="noreferrer" className="mt-5 flex items-center gap-3 rounded-xl border border-sidebar-border bg-card/60 p-3 transition-colors hover:bg-accent">
+            <a href={profileUrl} target="_blank" rel="noreferrer" className="mt-5 flex items-center gap-3 rounded-xl border border-sidebar-border bg-card/60 p-3 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
               <Avatar className="size-9"><AvatarImage src={avatarUrl} alt="EDnotSheeran" /><AvatarFallback>ED</AvatarFallback></Avatar>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold">EDnotSheeran</span>
@@ -292,7 +292,7 @@ export function Dashboard({ games, version }: DashboardProps) {
 
         <main className="min-w-0 flex-1">
           <motion.header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-background/90 px-4 backdrop-blur-xl sm:h-[72px] sm:px-6 lg:px-8 xl:px-10" initial={prefersReducedMotion ? false : { opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...springTransition, delay: 0.08 }}>
-            <Link href="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="Playroom home">
+            <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:hidden" aria-label="Playroom home">
               <img src={withBasePath("/icon.svg")} alt="" className="size-8 rounded-lg" />
               <span className="font-heading text-base font-bold tracking-[-0.07em]">PLAY<span className="text-primary">ROOM</span></span>
             </Link>
@@ -437,7 +437,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                               {achievement.unlocked && (
                                 <a
                                   href={withBasePath(`/share/achievement/?game=${encodeURIComponent(achievement.gameSlug)}&achievement=${encodeURIComponent(achievement.id)}`)}
-                                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80"
+                                  className="mt-3 inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                 >
                                   <Share2 className="size-3.5" /> {t("Share achievement")}
                                 </a>
@@ -496,7 +496,7 @@ export function Dashboard({ games, version }: DashboardProps) {
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 font-mono text-[9px] tracking-[0.1em] text-muted-foreground/70">
               <span>© 2026 PLAYROOM</span>
               <span className="hidden sm:inline">MADE FOR THE LOVE OF PLAY <span className="text-primary">♥</span></span>
-              <a href={profileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-primary">BUILT BY EDNOTSHEERAN <span className="grid size-6 place-items-center rounded-md bg-white"><img src="https://github.githubassets.com/assets/pinned-octocat-093da3e6fa40.svg" alt="" className="size-4" /></span><ArrowUpRight className="size-3" /></a>
+              <a href={profileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">BUILT BY EDNOTSHEERAN <span className="grid size-6 place-items-center rounded-md bg-white"><img src="https://github.githubassets.com/assets/pinned-octocat-093da3e6fa40.svg" alt="" className="size-4" /></span><ArrowUpRight className="size-3" /></a>
             </footer>
           </div>
 
