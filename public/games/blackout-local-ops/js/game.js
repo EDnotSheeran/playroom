@@ -36,7 +36,30 @@ const controls=[
 const keys={};
 window.addEventListener("keydown",e=>{keys[e.code]=true;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(e.code==="Escape"&&game)togglePause()});
 window.addEventListener("keyup",e=>keys[e.code]=false);
-function handleMenuGamepad(){if(game||!window.BlackoutGamepad)return;if(!$("#controllerPanel").classList.contains("hidden")||!$("#dialogPanel").classList.contains("hidden"))return;let pads=window.BlackoutGamepad.poll();if(!pads.length)return;let buttons=pads[0].justPressed,items=$("#mainNav button");if(buttons[12])menuFocus=(menuFocus+items.length-1)%items.length;if(buttons[13])menuFocus=(menuFocus+1)%items.length;items.forEach((item,index)=>item.classList.toggle("active",index===menuFocus));if(buttons[0]||buttons[9]){let selected=items[menuFocus];if(selected)menuAction(selected.dataset.action)}}
+let menuAxisDirection=0,menuAxisNext=0;
+function handleMenuGamepad(){
+ if(game||!window.BlackoutGamepad||!$("#controllerPanel").classList.contains("hidden"))return;
+ const pad=window.BlackoutGamepad.poll()[0];if(!pad)return;
+ const b=pad.justPressed||[],now=Date.now(),axis=pad.axes?.[1]||0,axisDir=axis<-.55?-1:axis>.55?1:0;
+ let direction=b[12]?-1:b[13]?1:0;
+ if(!direction&&axisDir&&(axisDir!==menuAxisDirection||now>=menuAxisNext)){direction=axisDir;menuAxisNext=now+260}
+ if(!axisDir)menuAxisNext=0;menuAxisDirection=axisDir;
+ const dialog=$("#dialogPanel");
+ if(!dialog.classList.contains("hidden")){
+  const controls=[...$("#dialogBody").querySelectorAll("select,input,button"),$("#cancelDialog"),$("#saveDialog")].filter(el=>!el.disabled);
+  let index=controls.indexOf(document.activeElement);if(index<0)index=0;
+  if(direction){index=(index+direction+controls.length)%controls.length;controls[index]?.focus({preventScroll:true})}
+  const active=controls[index];
+  if((b[14]||b[15])&&active instanceof HTMLSelectElement){active.selectedIndex=Math.max(0,Math.min(active.options.length-1,active.selectedIndex+(b[15]?1:-1)));active.dispatchEvent(new Event("change",{bubbles:true}))}
+  if(b[0]||b[9])active?.click();
+  if(b[1]||b[2])$("#cancelDialog").click();
+  return;
+ }
+ const items=[...$("#mainNav").querySelectorAll("button")];
+ if(direction)menuFocus=(menuFocus+direction+items.length)%items.length;
+ items.forEach((item,index)=>{item.classList.toggle("active",index===menuFocus);item.classList.toggle("gamepad-focus",index===menuFocus)});
+ if(b[0]||b[9])items[menuFocus]?.click();
+}
 setInterval(handleMenuGamepad,70);
 function wallAt(x,y,map){let g=maps[map].grid,ix=Math.floor(x),iy=Math.floor(y);return iy<0||iy>=g.length||ix<0||ix>=g[0].length||g[iy][ix]==="1"}
 function clearPath(a,b,map){let dx=b.x-a.x,dy=b.y-a.y,n=Math.ceil(Math.hypot(dx,dy)*8);for(let i=1;i<n;i++){let t=i/n;if(wallAt(a.x+dx*t,a.y+dy*t,map))return false}return true}
