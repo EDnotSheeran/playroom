@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/combobox";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Dialog,
   DialogClose,
@@ -536,26 +537,26 @@ export function Dashboard({ games, version }: DashboardProps) {
                 </div>
                 <div>
                   <p className="mb-2 text-sm font-medium">{t("Appearance")}</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      variant={theme === "light" ? "default" : "outline"}
-                      onClick={() => {
-                        if (theme === "dark") toggleTheme();
-                      }}
-                      className="justify-center gap-2"
-                    >
+                  <ToggleGroup
+                    value={[theme]}
+                    onValueChange={(value) => {
+                      const nextTheme = value[0];
+                      if ((nextTheme === "light" || nextTheme === "dark") && nextTheme !== theme) {
+                        toggleTheme();
+                      }
+                    }}
+                    multiple={false}
+                    aria-label={t("Appearance")}
+                    variant="outline"
+                    className="grid w-full grid-cols-2"
+                  >
+                    <ToggleGroupItem value="light" className="justify-center gap-2">
                       <Sun className="size-4" /> {t("Light appearance")}
-                    </Button>
-                    <Button
-                      variant={theme === "dark" ? "default" : "outline"}
-                      onClick={() => {
-                        if (theme === "light") toggleTheme();
-                      }}
-                      className="justify-center gap-2"
-                    >
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="dark" className="justify-center gap-2">
                       <Moon className="size-4" /> {t("Dark appearance")}
-                    </Button>
-                  </div>
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                 </div>
               </div>
             </DialogContent>
