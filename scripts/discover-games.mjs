@@ -16,9 +16,9 @@ const outputFile = path.join(outputDirectory, "games.json");
 
 const imageFor = (directory, baseName) => {
   for (const extension of ["svg", "png"]) {
-    const candidate = path.join(directory, \`\${baseName}.\${extension}\`);
+    const candidate = path.join(directory, baseName + "." + extension);
     if (existsSync(candidate) && statSync(candidate).isFile()) {
-      return \`/games/\${path.basename(directory)}/\${baseName}.\${extension}\`;
+      return "/games/" + path.basename(directory) + "/" + baseName + "." + extension;
     }
   }
   return null;
@@ -46,11 +46,11 @@ const readAchievements = (directory, slug) => {
     );
 
     if (validAchievements.length !== manifest.length) {
-      console.warn(\`Some invalid achievement definitions were ignored for "\${slug}".\`);
+      console.warn("Some invalid achievement definitions were ignored for \"" + slug + "\".");
     }
     return validAchievements;
   } catch (error) {
-    console.warn(\`Skipping achievement manifest for "\${slug}": \${error.message}\`);
+    console.warn("Skipping achievement manifest for \"" + slug + "\": " + error.message);
     return undefined;
   }
 };
@@ -71,7 +71,7 @@ const games = readdirSync(gamesDirectory, { withFileTypes: true })
     const entryPoint = path.join(directory, "index.html");
 
     if (!existsSync(entryPoint) || !statSync(entryPoint).isFile()) {
-      console.warn(\`Skipping "\${entry.name}": missing index.html\`);
+      console.warn("Skipping \"" + entry.name + "\": missing index.html");
       return null;
     }
 
@@ -80,7 +80,7 @@ const games = readdirSync(gamesDirectory, { withFileTypes: true })
     return {
       slug: entry.name,
       title: titleFromSlug(entry.name),
-      entryPoint: \`/games/\${entry.name}/index.html\`,
+      entryPoint: "/games/" + entry.name + "/index.html",
       cover: imageFor(directory, "cover"),
       icon: imageFor(directory, "icon"),
       ...(achievements ? { achievements } : {}),
@@ -89,5 +89,5 @@ const games = readdirSync(gamesDirectory, { withFileTypes: true })
   .filter(Boolean)
   .sort((first, second) => first.title.localeCompare(second.title));
 
-writeFileSync(outputFile, \`\${JSON.stringify(games, null, 2)}\n\`);
-console.log(\`Discovered \${games.length} game(s).\`);
+writeFileSync(outputFile, JSON.stringify(games, null, 2) + "\n");
+console.log("Discovered " + games.length + " game(s).");
