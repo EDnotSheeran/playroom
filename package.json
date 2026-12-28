@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "catalog": "node scripts/discover-games.mjs",
+    "prebuild": "npm run catalog",
     "build": "next build",
-    "start": "next start",
     "lint": "biome check",
     "format": "biome format --write"
   },
