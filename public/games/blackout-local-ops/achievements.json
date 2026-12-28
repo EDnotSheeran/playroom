@@ -1,0 +1,20 @@
+[
+  {
+    "id": "first-blood",
+    "title": "First Blood",
+    "description": "Get your first elimination.",
+    "target": 1
+  },
+  {
+    "id": "sharpshooter",
+    "title": "Sharpshooter",
+    "description": "Reach 10 eliminations in total.",
+    "target": 10
+  },
+  {
+    "id": "veteran",
+    "title": "Arena Veteran",
+    "description": "Reach 50 eliminations in total.",
+    "target": 50
+  }
+]
