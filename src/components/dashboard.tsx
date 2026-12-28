@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import englishDictionary from "@/dictionaries/en.json";
+import portugueseDictionary from "@/dictionaries/pt-BR.json";
 import {
   ArrowUpRight,
   Compass,
@@ -40,9 +42,6 @@ const FAVORITES_KEY = "playroom:favorites";
 const PREFERENCES_KEY = "playroom:preferences";
 const LANGUAGE_KEY = "playroom:language";
 type Language = "en" | "pt-BR";
-import englishDictionary from "@/dictionaries/en.json";
-import portugueseDictionary from "@/dictionaries/pt-BR.json";
-
 const dictionaries: Record<Language, Record<string, string>> = {
   en: englishDictionary,
   "pt-BR": portugueseDictionary,
