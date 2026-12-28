@@ -23,6 +23,7 @@
     axes: pad.axes ? pad.axes.length : 0,
     connected: pad.connected,
   }));
+  const inspect = () => read().map((pad, slot) => ({index:pad.index,slot,id:pad.id||"Gamepad",mapping:pad.mapping||"non-standard",axes:Array.from(pad.axes||[]).map(cleanAxis),buttons:Array.from(pad.buttons||[]).map((button)=>pressed(button))}));
   const poll = () => read().map((pad, slot) => {
     const buttons = Array.from(pad.buttons || []);
     const current = buttons.map((button) => pressed(button));
@@ -48,6 +49,7 @@
     available: () => typeof navigator.getGamepads === "function",
     connected: read,
     devices,
+    inspect,
     count: () => read().length,
     poll,
   };
