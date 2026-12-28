@@ -65,12 +65,16 @@ function wallAt(x,y,map){let g=maps[map].grid,ix=Math.floor(x),iy=Math.floor(y);
 function clearPath(a,b,map){let dx=b.x-a.x,dy=b.y-a.y,n=Math.ceil(Math.hypot(dx,dy)*8);for(let i=1;i<n;i++){let t=i/n;if(wallAt(a.x+dx*t,a.y+dy*t,map))return false}return true}
 function spawn(i){const spots=[[1.5,1.5],[10.5,1.5],[1.5,3.5],[6.5,3.5],[1.5,5.5],[10.5,5.5],[2.5,7.5],[8.5,7.5],[5.5,9.5],[9.5,9.5]];return {x:spots[i%spots.length][0],y:spots[i%spots.length][1],a:[0,Math.PI,Math.PI/2,-Math.PI/2][i%4],hp:100,score:0,kills:0,deaths:0,ammo:30,mag:30,reload:0,fire:0,bot:i>=state.humans,alive:true,respawn:0,team:i%2,weapon:state.loadout}}
 const classChoices=[
- {name:"ASSAULT",weapon:"ASSAULT RIFLE",detail:"Balanced rifle · reliable at all ranges"},
- {name:"RANGER",weapon:"RANGER",detail:"Precision rifle · controlled engagements"},
- {name:"SUPPORT",weapon:"SUPPORT LMG",detail:"Heavy weapon · sustained fire"},
- {name:"RECON",weapon:"RECON",detail:"Light weapon · fast handling"},
- {name:"CUSTOM",weapon:"CUSTOM LOADOUT",detail:"Your saved Create a Class loadout"}
+ {name:"ASSAULT",weapon:"M8A1",detail:"Balanced rifle · medium range",attachments:["LASER SIGHT","FAST MAG","TARGET FINDER"],perks:["LIGHTWEIGHT","TOUGHNESS","DEXTERITY"],lethal:"FRAG GRENADE",tactical:"FLASHBANG",wildcard:"PRIMARY GUNFIGHTER"},
+ {name:"RANGER",weapon:"SWAT-556",detail:"Burst rifle · precision fire",attachments:["REFLEX SIGHT","QUICKDRAW","FMJ"],perks:["HARDLINE","SCAVENGER","AWARENESS"],lethal:"SEMTEX",tactical:"CONCUSSION",wildcard:"OVERKILL"},
+ {name:"SUPPORT",weapon:"QBB LSW",detail:"Heavy weapon · sustained fire",attachments:["FAST MAG","GRIP","FMJ"],perks:["FLAK JACKET","TOUGHNESS","ENGINEER"],lethal:"BOUNCE BETTY",tactical:"EMP GRENADE",wildcard:"TACNICIAN"},
+ {name:"RECON",weapon:"DSR 50",detail:"Precision weapon · long range",attachments:["BALLISTICS CPU","FAST MAG","LASER SIGHT"],perks:["GHOST","COLD BLOODED","ENGINEER"],lethal:"C4",tactical:"SMOKE",wildcard:"PRIMARY GUNFIGHTER"},
+ {name:"CUSTOM 1",weapon:"CUSTOM LOADOUT",detail:"Your saved Create a Class loadout",attachments:["CUSTOM ATTACHMENTS","CUSTOM OPTIC","CUSTOM GRIP"],perks:["CUSTOM PERK 1","CUSTOM PERK 2","CUSTOM PERK 3"],lethal:"CUSTOM LETHAL",tactical:"CUSTOM TACTICAL",wildcard:"CUSTOM WILDCARD"}
 ];
+const weaponSvg='<svg class="weapon-art" viewBox="0 0 520 150" role="img" aria-label="Weapon illustration"><defs><linearGradient id="gunmetal" x2="0" y2="1"><stop stop-color="#c1c5c1"/><stop offset=".35" stop-color="#555e5e"/><stop offset=".7" stop-color="#22292a"/><stop offset="1" stop-color="#89908d"/></linearGradient></defs><path d="M24 61h112l18-18h155l24 12h74l18 12h68v20h-73l-15 15h-53l-12-18H191l-10 22h-42l-8-24H24z" fill="url(#gunmetal)" stroke="#161b1c" stroke-width="5"/><path d="M188 54h132v27H188zM337 57h56v12h-56zM54 66h75v8H54z" fill="#242b2d"/><path d="M224 82h52l-7 48h-34zM282 88h25l-4 42h-18z" fill="#303739" stroke="#111" stroke-width="4"/><path d="M250 87l-8 36m24-36-8 36m25-33-6 30" stroke="#9da39f" stroke-width="3"/><path d="M392 53l24-15h34l-5 15zM144 42h36v12h-36z" fill="#6d7775"/><path d="M165 48h13m-13 7h13m-13 7h13" stroke="#d3d7d2" stroke-width="3"/><path d="M28 64h95" stroke="#d1d6d0" stroke-width="3"/><circle cx="350" cy="67" r="5" fill="#c45a18"/></svg>';
+function classDetails(choice){
+ return '<div class="class-detail-grid"><section class="class-primary"><small class="class-kicker">PRIMARY</small>'+weaponSvg+'<h3>'+choice.weapon+'</h3><div class="attachment-list">'+choice.attachments.map(x=>'<span>'+x+'</span>').join("")+'</div><small class="class-kicker secondary-kicker">SECONDARY</small><div class="secondary-weapon">◆  9MM COMPACT</div><div class="wildcard"><small class="class-kicker">WILDCARDS</small><b>'+choice.wildcard+'</b><span class="soldier-mark">◈</span></div></section><section class="class-perks">'+choice.perks.map((perk,i)=>'<div class="perk-row"><div><small class="class-kicker">PERK '+(i+1)+'</small><b>'+perk+'</b></div><span class="perk-emblem">'+["◈","⬡","✥"][i]+'</span></div>').join("")+'<div class="perk-row equipment"><div><small class="class-kicker">LETHAL</small><b>'+choice.lethal+'</b></div><span class="perk-emblem">✹</span></div><div class="perk-row equipment"><div><small class="class-kicker">TACTICAL</small><b>'+choice.tactical+'</b></div><span class="perk-emblem">◉</span></div></section></div>';
+}
 function paintClassPicker(){
  if(!game?.classSelect?.active)return;
  const phase=game.classSelect;
@@ -78,7 +82,8 @@ function paintClassPicker(){
   const panel=$("#classPicker"+i);if(!panel)continue;
   const chosen=phase.selected[i],confirmed=phase.confirmed[i];
   panel.querySelector(".class-countdown").textContent=Math.max(0,Math.ceil(phase.remaining));
-  panel.querySelector(".class-status").textContent=confirmed?"READY — WAITING FOR PLAYERS":"CHOOSE YOUR CLASS";
+  panel.querySelector(".class-status").textContent=confirmed?"READY — WAITING FOR PLAYERS":"A SELECT · B BACK";
+  panel.querySelector(".class-detail").innerHTML=classDetails(classChoices[chosen]);
   panel.querySelectorAll(".class-choice").forEach((button,index)=>{
    button.classList.toggle("selected",index===chosen);
    button.classList.toggle("confirmed",confirmed&&index===chosen);
@@ -125,7 +130,7 @@ function startMatch(){
  for(let i=0;i<state.humans;i++){
   let el=document.createElement("div");
   el.className="viewport";
-  el.innerHTML='<canvas></canvas><div class="hud"><div class="tag">PLAYER '+(i+1)+'</div><div class="score" id="score'+i+'">0 ELIMS</div><div class="cross">+</div><div class="health" id="health'+i+'">♥ 100</div><div class="weapon"><span id="weapon'+i+'">'+["ASSAULT RIFLE","RANGER","SUPPORT LMG","RECON"][state.loadout]+'</span><div class="ammo" id="ammo'+i+'">30 / ∞</div></div><div class="hit" id="hit'+i+'">✕</div></div><div class="class-picker" id="classPicker'+i+'"><div class="class-picker-head"><span>SELECT YOUR CLASS</span><strong class="class-countdown">10</strong></div><div class="class-picker-list">'+classChoices.map((choice,index)=>'<button type="button" class="class-choice" data-class="'+index+'"><b>'+choice.name+'</b><small>'+choice.weapon+'</small><em>'+choice.detail+'</em></button>').join("")+'</div><div class="class-status">CHOOSE YOUR CLASS</div><div class="class-controls">D-PAD / LS SELECT · A CONFIRM</div></div>';
+  el.innerHTML='<canvas></canvas><div class="hud"><div class="tag">PLAYER '+(i+1)+'</div><div class="score" id="score'+i+'">0 ELIMS</div><div class="cross">+</div><div class="health" id="health'+i+'">♥ 100</div><div class="weapon"><span id="weapon'+i+'">'+["ASSAULT RIFLE","RANGER","SUPPORT LMG","RECON"][state.loadout]+'</span><div class="ammo" id="ammo'+i+'">30 / ∞</div></div><div class="hit" id="hit'+i+'">✕</div></div><div class="class-picker" id="classPicker'+i+'"><div class="class-picker-head"><span>CHOOSE CLASS</span><div class="class-timer"><b class="class-countdown">10</b><small>SECONDS</small></div></div><div class="class-picker-body"><nav class="class-picker-list">'+classChoices.map((choice,index)=>'<button type="button" class="class-choice" data-class="'+index+'"><b>'+choice.name+'</b></button>').join("")+'</nav><div class="class-detail"></div></div><div class="class-picker-footer"><span class="class-status">A SELECT · B BACK</span><span>PLAYER '+(i+1)+' · LOCAL OPS</span></div></div>';
   v.append(el);
   el.querySelectorAll(".class-choice").forEach(button=>button.addEventListener("click",()=>{
    const phase=game?.classSelect;if(!phase?.active||phase.confirmed[i])return;

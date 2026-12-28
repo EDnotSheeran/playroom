@@ -37,20 +37,32 @@
 @media(max-width:700px){.controller-tools{margin-left:8px;gap:6px}.controller-status{font-size:11px}.controller-test{font-size:12px}}
 
 
-/* Per-player pre-match class selection overlay */
-.class-picker{position:absolute;z-index:7;inset:8% 7%;padding:clamp(10px,2vw,22px);background:rgba(5,7,8,.78);border:1px solid #ffffff35;backdrop-filter:blur(3px);display:flex;flex-direction:column;gap:10px;text-shadow:0 2px 5px #000}
+
+/* Black Ops-inspired class selection panel */
+.class-picker{position:absolute;z-index:7;inset:4% 3%;padding:clamp(12px,2vw,24px);background:linear-gradient(115deg,rgba(8,10,11,.94),rgba(24,25,25,.91) 58%,rgba(7,9,10,.94));border:1px solid #ffffff38;border-radius:12px;box-shadow:0 12px 45px #000b;backdrop-filter:blur(5px);display:flex;flex-direction:column;gap:clamp(8px,1.3vw,15px);text-shadow:0 2px 5px #000;overflow:hidden}
+.class-picker:before,.class-picker:after{content:"";position:absolute;left:0;right:0;height:18px;border-color:#ffffff20;pointer-events:none}
+.class-picker:before{top:0;border-top:2px solid #ffffff16}.class-picker:after{bottom:0;border-bottom:2px solid #ffffff16}
 .class-picker.hidden{display:none!important}
-.class-picker-head{display:flex;align-items:center;justify-content:space-between;font-size:clamp(17px,2.3vw,28px);font-weight:900;letter-spacing:1px}
-.class-countdown{color:var(--orange);font-size:clamp(30px,4vw,48px);font-variant-numeric:tabular-nums}
-.class-picker-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;flex:1;min-height:0}
-.class-choice{min-width:0;text-align:left;padding:8px 10px;background:#141719d9;border:1px solid #ffffff35;color:#ddd;display:flex;flex-direction:column;justify-content:center;gap:2px}
-.class-choice b{font-size:clamp(15px,2vw,23px);color:#fff}
-.class-choice small{font-size:clamp(11px,1.3vw,16px);color:#d7a16e}
-.class-choice em{font-size:clamp(10px,1.1vw,13px);color:#aaa;font-style:normal}
-.class-choice.selected{border-color:var(--orange);background:#6b2b12b8}
-.class-choice.selected b{color:var(--orange)}
-.class-choice.confirmed{background:#27402cbb;border-color:#86b77b}
-.class-choice.confirmed b{color:#b8d89b}
-.class-status{font-size:clamp(13px,1.6vw,18px);font-weight:800;color:var(--orange);letter-spacing:1px}
-.class-controls{font-size:clamp(10px,1.2vw,14px);color:#bbb}
-@media(max-width:600px){.class-picker{inset:4%;gap:6px}.class-picker-list{gap:4px}.class-choice{padding:5px}}
+.class-picker-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff22;padding:0 4px 9px;font-size:clamp(20px,3vw,34px);font-weight:900;letter-spacing:1.5px;color:#eee}
+.class-timer{display:flex;align-items:baseline;gap:5px;color:var(--orange)}.class-countdown{font-size:clamp(25px,3.5vw,40px);font-variant-numeric:tabular-nums}.class-timer small{font-size:10px;color:#aaa;letter-spacing:1px}
+.class-picker-body{display:grid;grid-template-columns:minmax(105px,25%) 1fr;gap:clamp(10px,2vw,24px);flex:1;min-height:0}
+.class-picker-list{display:flex;flex-direction:column;gap:2px;padding:2px 0}
+.class-choice{min-width:0;text-align:left;padding:6px 8px;background:transparent;border:0;border-left:3px solid transparent;color:#d0d0d0;display:flex;align-items:center;min-height:30px}
+.class-choice b{font-size:clamp(13px,1.8vw,20px);font-weight:700}
+.class-choice.selected{border-left-color:var(--orange);background:linear-gradient(90deg,#c45a1838,transparent 90%)}.class-choice.selected b{color:var(--orange)}
+.class-choice.confirmed{background:linear-gradient(90deg,#49623a55,transparent 90%)}.class-choice.confirmed b{color:#b8d89b}
+.class-detail{min-width:0;overflow:auto}.class-detail-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(110px,.85fr);gap:clamp(8px,1.8vw,20px);height:100%}
+.class-primary,.class-perks{min-width:0;display:flex;flex-direction:column}
+.class-kicker{font-size:clamp(9px,1.1vw,13px);color:#85898a;letter-spacing:1px;font-weight:700}
+.weapon-art{width:100%;height:clamp(48px,9vw,100px);margin:2px 0;filter:drop-shadow(0 4px 5px #000)}
+.class-primary h3{font-size:clamp(14px,1.8vw,21px);margin:0;color:#eee}
+.attachment-list{display:flex;flex-wrap:wrap;gap:3px 8px;margin:3px 0 8px}.attachment-list span,.secondary-weapon{font-size:clamp(9px,1.1vw,13px);color:#c6c6c6}
+.secondary-kicker{margin-top:2px}.secondary-weapon{padding:5px 0;color:#ddd}
+.wildcard{margin-top:auto;display:grid;grid-template-columns:1fr auto;align-items:center;padding-top:8px;border-top:1px solid #ffffff20}
+.wildcard b{font-size:clamp(10px,1.2vw,14px);color:#ddd}.soldier-mark{grid-row:span 2;font-size:clamp(26px,4vw,48px);color:#a5a5a5;padding:0 12px}
+.class-perks{gap:clamp(6px,1.1vw,13px)}.perk-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px;border-bottom:1px solid #ffffff12;padding-bottom:4px}
+.perk-row>div{display:flex;flex-direction:column;gap:1px;min-width:0}.perk-row b{font-size:clamp(10px,1.25vw,15px);color:#e4e4e4;font-weight:600}
+.perk-emblem{flex:0 0 clamp(24px,3.8vw,42px);width:clamp(24px,3.8vw,42px);height:clamp(24px,3.8vw,42px);display:grid;place-items:center;border:1px solid #679b9a;border-radius:35% 50% 42% 48%;background:radial-gradient(circle,#2c696c,#102a2d);color:#b7d5cf;font-size:clamp(15px,2vw,24px);text-shadow:0 0 8px #6db9b1}
+.equipment{min-height:28px}.class-picker-footer{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ffffff22;padding:8px 4px 0;font-size:clamp(9px,1.1vw,13px);color:#aaa;letter-spacing:.6px}
+.class-status{color:var(--orange);font-weight:800}
+@media(max-width:600px){.class-picker{inset:3%;padding:9px;gap:6px}.class-picker-body{grid-template-columns:minmax(85px,28%) 1fr;gap:7px}.class-detail-grid{grid-template-columns:1fr 1fr;gap:5px}.class-choice{padding:5px 4px}.class-picker-footer{font-size:8px}}
