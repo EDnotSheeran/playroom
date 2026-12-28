@@ -7,6 +7,15 @@ This directory contains model-agnostic guidance for AI agents working on PLAYROO
 - `rules/`: authoritative project rules and technical constraints.
 - `skills/`: reusable task workflows and tool-specific guidance.
 
+## PLAYROOM skills
+
+- `playroom-add-game`: create or integrate a standalone browser game.
+- `playroom-feature-development`: implement application features and bug fixes.
+- `playroom-localization`: maintain locale dictionaries and translated UI.
+- `playroom-accessibility-audit`: audit and improve accessibility.
+
+Existing vendor and tool skills, including Motion and shadcn, remain available under `skills/`.
+
 ## How to use this workspace
 
 1. Read the root `AGENTS.md` before making changes.
