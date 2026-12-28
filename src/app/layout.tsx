@@ -13,6 +13,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const socialImage = "https://ednotsheeran.github.io/playroom/brand/playroom-cover.svg";
+
 export const metadata: Metadata = {
   title: {
     default: "PLAYROOM — Your Personal Arcade",
@@ -23,6 +25,21 @@ export const metadata: Metadata = {
   applicationName: "PLAYROOM",
   authors: [{ name: "EDnotSheeran", url: "https://github.com/EDnotSheeran" }],
   creator: "EDnotSheeran",
+  openGraph: {
+    type: "website",
+    siteName: "PLAYROOM",
+    title: "PLAYROOM — Your Personal Arcade",
+    description:
+      "A personal arcade for discovering, collecting, and playing independent games.",
+    images: [{ url: socialImage, width: 1200, height: 630, alt: "PLAYROOM — Your Personal Arcade" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PLAYROOM — Your Personal Arcade",
+    description:
+      "A personal arcade for discovering, collecting, and playing independent games.",
+    images: [socialImage],
+  },
 };
 
 export default function RootLayout({
