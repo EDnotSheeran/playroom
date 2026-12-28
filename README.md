@@ -1,6 +1,10 @@
 # PLAYROOM
 
+![PLAYROOM — Your Personal Arcade](public/brand/playroom-cover.svg)
+
 A personal arcade for discovering, collecting, and playing independent browser games.
+
+PLAYROOM brings independent browser games together in one responsive library, with favorites, local achievements, and a dedicated fullscreen player for every game.
 
 ## Stack
 
