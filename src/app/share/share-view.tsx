@@ -1,6 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import games from "@/data/games.json";
 import type { Game } from "@/lib/games";
 import { withBasePath } from "@/lib/site-config";
@@ -83,15 +90,33 @@ export function ShareView({ kind }: { kind: ShareKind }) {
           PLAYROOM
         </a>
         {status === "loading" ? (
-          <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">Loading shared content…</div>
+          <Card className="gap-5 rounded-2xl border-border bg-card p-6 shadow-xl sm:p-8">
+            <div className="space-y-3">
+              <Skeleton className="mx-auto size-16 rounded-2xl" />
+              <Skeleton className="mx-auto h-3 w-36" />
+              <Skeleton className="mx-auto h-7 w-3/4" />
+              <Skeleton className="mx-auto h-4 w-1/2" />
+            </div>
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-11 w-full rounded-lg" />
+              <Skeleton className="h-11 w-full rounded-lg" />
+            </div>
+          </Card>
         ) : status === "invalid" || !data ? (
-          <div className="rounded-2xl border border-border bg-card p-8 text-center">
-            <h1 className="text-xl font-semibold">This share link is invalid.</h1>
-            <p className="mt-2 text-sm text-muted-foreground">The game or shared details could not be found in PLAYROOM.</p>
-            <a href={withBasePath("/")} className="mt-6 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Explore games</a>
-          </div>
+          <Card className="rounded-2xl border-border bg-card p-6 text-center shadow-xl sm:p-8">
+            <Alert variant="destructive" className="text-left">
+              <AlertTitle>This share link is invalid.</AlertTitle>
+              <AlertDescription>
+                The game or shared details could not be found in PLAYROOM.
+              </AlertDescription>
+            </Alert>
+            <Button render={<a href={withBasePath("/")} />} className="mt-6 w-full">
+              Explore games
+            </Button>
+          </Card>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
+          <Card className="gap-0 rounded-2xl border-border bg-card p-0 shadow-xl">
             <div className="bg-[#171A19] px-6 py-8 text-center text-white">
               <div className="mx-auto mb-5 grid size-16 place-items-center rounded-2xl bg-[#B6F34A] text-3xl text-[#171A19]">
                 {kind === "achievement" ? "🏆" : "★"}
@@ -113,19 +138,19 @@ export function ShareView({ kind }: { kind: ShareKind }) {
                 </div>
               )}
             </div>
-            <div className="space-y-3 p-5">
+            <CardContent className="space-y-3 p-5">
               <p className="text-center text-xs text-muted-foreground">
                 Shared by a player. PLAYROOM does not independently verify this result.
               </p>
-              <a href={withBasePath(`/play/${data.game.slug}/`)} className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+              <Button render={<a href={withBasePath(`/play/${data.game.slug}/`)} />} className="min-h-11 w-full">
                 Play {data.game.title}
-              </a>
-              <button type="button" onClick={share} className="flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-background px-4 text-sm font-semibold transition-colors hover:bg-muted">
+              </Button>
+              <Button type="button" variant="outline" onClick={share} className="min-h-11 w-full">
                 Share this {kind}
-              </button>
+              </Button>
               {feedback && <p role="status" className="text-center text-xs text-muted-foreground">{feedback}</p>}
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         )}
       </section>
     </main>
