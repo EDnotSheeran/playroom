@@ -10,6 +10,10 @@ const gameCatalog = games as Game[];
 export const dynamicParams = false;
 
 export function generateStaticParams() {
+  if (gameCatalog.length === 0) {
+    return [{ slug: "__empty-catalog__" }];
+  }
+
   return gameCatalog.map((game) => ({ slug: game.slug }));
 }
 
