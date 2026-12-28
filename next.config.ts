@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const configuredBasePath =
   process.env.NEXT_PUBLIC_BASE_PATH ??
-  (process.env.NODE_ENV === "production" ? "/games" : "");
+  (process.env.NODE_ENV === "production" ? "/playroom" : "");
 
 const nextConfig: NextConfig = {
   output: "export",
