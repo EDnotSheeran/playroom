@@ -85,7 +85,7 @@ export function ShareView({ kind }: { kind: ShareKind }) {
   return (
     <main className="flex min-h-svh items-center justify-center bg-background px-4 py-10 text-foreground">
       <section className="w-full max-w-lg">
-        <a href={withBasePath("/")} className="mb-8 inline-flex items-center gap-2 text-sm font-semibold tracking-tight">
+        <a href={withBasePath("/")} className="mb-8 inline-flex items-center gap-2 rounded-md text-sm font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
           <img src={withBasePath("/icon.svg")} alt="" className="size-8 rounded-lg" />
           PLAYROOM
         </a>
@@ -148,7 +148,7 @@ export function ShareView({ kind }: { kind: ShareKind }) {
               <Button type="button" variant="outline" onClick={share} className="min-h-11 w-full">
                 Share this {kind}
               </Button>
-              {feedback && <p role="status" className="text-center text-xs text-muted-foreground">{feedback}</p>}
+              {feedback && <p role="status" aria-live="polite" className="text-center text-xs text-muted-foreground">{feedback}</p>}
             </CardContent>
           </Card>
         )}
