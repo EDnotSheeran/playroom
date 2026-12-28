@@ -208,6 +208,7 @@
     render();
     if (gained) showMessage(`Nice merge. +${gained} points added to your score.`, "GOOD MOVE");
     else showMessage("Keep combining matching numbers to reach 2048.");
+    recordMoveProgress();
     checkMilestones();
   }
 
@@ -218,6 +219,13 @@
     hasWon = false;
     keepPlaying = false;
     movesMade = 0;
+    if (storage) {
+      const previousStats = storage.getStats("2048");
+      storage.saveStats("2048", {
+        ...previousStats,
+        gamesPlayed: (previousStats.gamesPlayed || 0) + 1
+      });
+    }
     hideModal();
     addRandomTile();
     addRandomTile();
