@@ -5,6 +5,8 @@ This directory contains model-agnostic guidance for AI agents working on PLAYROO
 ## Structure
 
 - `rules/`: authoritative project rules and technical constraints.
+- `memory/`: durable project decisions and memory protocol.
+- `planning/`: reusable task-plan template.
 - `skills/`: reusable task workflows and tool-specific guidance.
 
 ## PLAYROOM skills
@@ -16,14 +18,18 @@ This directory contains model-agnostic guidance for AI agents working on PLAYROO
 
 Existing vendor and tool skills, including Motion and shadcn, remain available under `skills/`.
 
-## How to use this workspace
+## Session startup
 
-1. Read the root `AGENTS.md` before making changes.
-2. Read the relevant files in `rules/` for the task.
-3. Read the matching skill before using a specialized workflow.
-4. Inspect the current implementation before editing.
-5. Make the smallest coherent change and validate it with the available project scripts.
+1. Read the root `AGENTS.md`.
+2. Read `.agents/rules/project.md`.
+3. Read `.agents/memory/README.md` and scan `.agents/memory/decisions.md` for relevant decisions.
+4. Read the relevant task-specific docs, instructions, and skill.
+5. Inspect the current implementation before editing.
 
-Harness-specific entry points, such as GitHub Copilot instructions, should reference this workspace instead of maintaining separate copies of project rules.
+## Working principles
 
-All project documentation, source code, comments, and UI strings must be written in English.
+- Keep durable decisions in the decision log; do not store chat transcripts or temporary task chatter.
+- Use the planning template for substantial multi-step work. Do not create plans for trivial changes.
+- Distinguish approved decisions, proposals, assumptions, and observations.
+- Harness-specific entry points, such as GitHub Copilot instructions, should reference this workspace instead of maintaining separate copies of project rules.
+- All project documentation, source code, comments, and UI strings must be written in English.
