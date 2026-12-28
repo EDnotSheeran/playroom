@@ -12,10 +12,18 @@ At the start of a task:
 4. Read applicable instructions under `.github/instructions/`.
 5. Load the most relevant skill under `.agents/skills/` before specialized work.
 
+## Agent selection
+
+- Use **planner** for substantial multi-step, cross-cutting, or architectural requests. It is read-only and must produce a plan before implementation.
+- Use **implementer** for approved code changes.
+- Use **reviewer** for read-only code review.
+- Use **tester** for validation and test reporting.
+
 ## Skill selection
 
 Use the matching PLAYROOM skill when the task involves:
 
+- Planning substantial work: `playroom-task-planning`.
 - Adding or integrating a browser game: `playroom-add-game`.
 - Implementing an application feature or bug fix: `playroom-feature-development`.
 - Dictionaries, language selection, or translated UI: `playroom-localization`.
