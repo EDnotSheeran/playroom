@@ -315,7 +315,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                 </InputGroup>
               </div>
               <Tooltip>
-                <TooltipTrigger render={<Button variant="outline" size="icon" className="size-9 border-border bg-card text-muted-foreground" onClick={() => setSettingsOpen(true)} aria-label={t("Settings")} />} />
+                <TooltipTrigger render={<Button variant="outline" size="icon" className="size-9 border-border bg-card text-muted-foreground" onClick={() => setSettingsOpen(true)} aria-label={t("Settings")}><Settings /></Button>} />
                 <TooltipContent>{t("Settings")}</TooltipContent>
               </Tooltip>
             </div>
