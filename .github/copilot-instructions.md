@@ -14,6 +14,8 @@ At the start of a task:
 
 ## Agent selection
 
+Follow `.agents/workflows/agent-handoff.md` for the standard planner → implementer → reviewer → tester → owner-acceptance sequence. This documents the handoff contract; use only delegation features actually supported by the active Copilot environment.
+
 - Use **planner** for substantial multi-step, cross-cutting, or architectural requests. It is read-only and must produce a plan before implementation.
 - Use **implementer** for approved code changes.
 - Use **reviewer** for read-only code review.
