@@ -9,13 +9,15 @@
 <div class="left"><div class="eyebrow">LOCAL</div><div class="nav" id="mainNav">
 <button class="active" data-action="start">START MATCH</button><button data-action="setup">SETUP GAME</button><button data-action="bots">SETUP BOTS</button><div class="spacer"></div><button data-action="class">CREATE A CLASS</button><button data-action="streaks">SCORESTREAKS</button>
 </div><div class="help" id="help">▸ Begin the game.</div></div>
-<div class="right"><div class="version">1.0.0</div><div class="players"><h3 id="playerHeading">1 Player (4 Max)</h3><div id="slots"></div><div class="add" id="addHint">Add local players for split screen</div></div></div></div>
+<div class="right"><div class="version">1.0.0</div><div class="players"><h3 id="playerHeading">1 Player (4 Max)</h3><div id="slots"></div><div class="add" id="addHint">Add local players for split screen</div><div class="controller-tools"><div id="controllerStatus" class="controller-status">CHECKING CONTROLLERS…</div><button id="controllerTestButton" class="controller-test">TEST CONTROLLERS</button></div></div></div></div>
 <div class="map-card"><div class="map-art"><canvas id="preview"></canvas></div><div class="map-caption"><span id="mapName">DOCKYARD</span><br><span id="modeName">TEAM DEATHMATCH</span></div></div>
 <div class="footer"><span>◉ Select &nbsp; ◎ Back</span><span>↑↓ Navigate &nbsp; ENTER Select</span></div>
 <div class="subnav hidden" id="submenu"></div></section>
 <section id="game" class="screen hidden"><div class="game-top"><strong>BLACKOUT <span class="accent">/</span> LOCAL OPS</strong><span id="matchInfo">TEAM DEATHMATCH</span><button id="pauseBtn">Ⅱ PAUSE</button></div><div class="viewports" id="viewports"></div><div class="center-message hidden" id="roundMessage"></div></section>
+<section class="panel hidden" id="controllerPanel"><div class="dialog controller-dialog"><h2>CONTROLLER STATUS</h2><p class="controller-intro">Connect up to four controllers. Move either stick or press buttons to see live input below.</p><div id="controllerList"></div><div class="actions"><button class="action" id="controllerClose">CLOSE</button><button class="action primary" type="button" id="controllerRefresh">CHECK AGAIN</button></div></div></section>
 <section class="panel hidden" id="dialogPanel"><div class="dialog"><h2 id="dialogTitle">SETUP GAME</h2><div id="dialogBody"></div><div class="actions"><button class="action" id="cancelDialog">BACK</button><button class="action primary" id="saveDialog">CONFIRM</button></div></div></section>
 <section class="panel hidden" id="pause"><div class="pause-box"><h2>PAUSED</h2><button class="action primary" id="resumeBtn">RESUME MATCH</button><button class="action" id="restartBtn">RESTART MATCH</button><button class="action" id="quitBtn">QUIT TO MENU</button></div></section>
 </main>
 <script src="./js/gamepad.js"></script>
+<script src="./js/controller-ui.js"></script>
 <script src="./js/game.js"></script></body></html>
