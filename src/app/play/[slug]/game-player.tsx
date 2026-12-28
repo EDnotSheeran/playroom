@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowLeft, Expand, ExternalLink, Gamepad2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { basePath } from "@/lib/site-config";
 
 type GamePlayerProps = {
   title: string;
@@ -17,16 +16,24 @@ export function GamePlayer({ title, gameUrl, iconUrl }: GamePlayerProps) {
     <main className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
       <header className="z-10 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <Button asChild size="icon" variant="ghost" aria-label="Back to library">
-            <Link href={basePath || "/"}>
-              <ArrowLeft className="size-4" />
-            </Link>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Back to library"
+            onClick={() => {
+              window.location.href = "/";
+            }}
+          >
+            <ArrowLeft className="size-4" />
           </Button>
           <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-muted">
             {iconUrl ? (
-              // Game icons are static files discovered from public/games.
-              // biome-ignore lint/a11y/useAltText: decorative game icon beside its title
-              <img src={iconUrl} className="size-full object-cover" />
+              <img
+                src={iconUrl}
+                alt=""
+                aria-hidden="true"
+                className="size-full object-cover"
+              />
             ) : (
               <Gamepad2 className="size-5 text-primary" />
             )}
@@ -39,12 +46,15 @@ export function GamePlayer({ title, gameUrl, iconUrl }: GamePlayerProps) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
-            <a href={gameUrl} target="_blank" rel="noreferrer">
-              <ExternalLink className="size-3.5" />
-              Open separately
-            </a>
-          </Button>
+          <a
+            href={gameUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden h-7 items-center gap-1 rounded-lg border border-border px-2.5 text-[0.8rem] font-medium transition-colors hover:bg-muted sm:inline-flex"
+          >
+            <ExternalLink className="size-3.5" />
+            Open separately
+          </a>
           <Button
             size="sm"
             onClick={() => {
