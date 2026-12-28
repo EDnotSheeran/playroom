@@ -10,6 +10,7 @@ import {
   LockKeyhole,
   Moon,
   Search,
+  Share2,
   Settings2,
   Sparkles,
   Sun,
@@ -320,6 +321,14 @@ export function Dashboard({ games, version }: DashboardProps) {
                                 <span>{achievement.unlocked ? "COMPLETE" : `${achievement.progress.toLocaleString()} / ${achievement.target.toLocaleString()}`}</span>
                               </div>
                               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${achievement.unlocked ? 100 : percent}%` }} /></div>
+                              {achievement.unlocked && (
+                                <a
+                                  href={withBasePath(`/share/achievement/?game=${encodeURIComponent(achievement.gameSlug)}&achievement=${encodeURIComponent(achievement.id)}`)}
+                                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80"
+                                >
+                                  <Share2 className="size-3.5" /> Share achievement
+                                </a>
+                              )}
                             </div>
                           </CardContent>
                         </Card>
