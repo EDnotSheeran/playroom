@@ -236,6 +236,7 @@ export function Dashboard({ games, version }: DashboardProps) {
 
   const unlockedCount = achievements.filter((achievement) => achievement.unlocked).length;
   const totalCount = achievements.length;
+  const SectionHeading = activeItem === "Discover" ? "h2" : "h1";
 
   return (
     <motion.div className="min-h-svh bg-background text-foreground" initial={prefersReducedMotion ? false : "hidden"} animate="visible" variants={entranceVariants}>
@@ -373,7 +374,7 @@ export function Dashboard({ games, version }: DashboardProps) {
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground"><span className="h-px w-5 bg-primary" /> {t(activeItem === "Achievements" ? "YOUR PROGRESS" : activeItem === "Favorites" ? "SAVED FOR LATER" : "THE COLLECTION")}</div>
-                  <h1 className="font-heading text-2xl font-semibold tracking-[-0.045em]">{t(activeItem === "Discover" ? "Game library" : activeItem)}</h1>
+                  <SectionHeading className="font-heading text-2xl font-semibold tracking-[-0.045em]">{t(activeItem === "Discover" ? "Game library" : activeItem)}</SectionHeading>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {activeItem === "Favorites" ? t("Your personal selection of games.") : activeItem === "Achievements" ? `${unlockedCount} / ${totalCount} ${t("achievements unlocked across your games")}.` : activeItem === "My library" ? t("Every game available in your PLAYROOM.") : t("Pick a game and jump right in.")}
                   </p>
