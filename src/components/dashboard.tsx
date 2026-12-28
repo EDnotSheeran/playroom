@@ -81,7 +81,7 @@ export function Dashboard() {
 
           <div className="mb-3 px-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">YOUR SPACE</div>
           <nav className="flex flex-col gap-1" aria-label="Main navigation">
-            {navigation.map(({ label, icon: Icon }) => (
+            {filteredNavigation.map(({ label, icon: Icon }) => (
               <Button
                 key={label}
                 variant="ghost"
