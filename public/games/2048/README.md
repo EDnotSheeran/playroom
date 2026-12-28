@@ -15,4 +15,18 @@ A standalone number puzzle built for the PLAYROOM arcade.
 - Reach 2048 to unlock the option to keep playing.
 - The game ends when no empty cells or valid merges remain.
 
-The best score is saved locally in the browser. The game uses plain HTML, CSS, and JavaScript and has no build-time dependencies.
+## Progress and achievements
+
+2048 uses the shared PLAYROOM storage helper loaded by `index.html`.
+
+Achievements:
+
+- **First Play**: make your first move.
+- **Getting Started**: make 10 moves.
+- **Big Merger**: create a 512 tile.
+- **Almost There**: create a 1024 tile.
+- **2048 Master**: create the 2048 tile.
+
+The game also records games played, total moves, best score, and highest tile. The best score remains available in the in-game score display for compatibility with existing local saves.
+
+The game uses plain HTML, CSS, and JavaScript and has no build-time dependencies.
