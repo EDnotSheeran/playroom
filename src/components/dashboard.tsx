@@ -42,6 +42,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Separator } from "@/components/ui/separator";
+import { Progress } from "@/components/ui/progress";
 import {
   Dialog,
   DialogClose,
@@ -396,7 +397,11 @@ export function Dashboard({ games, version }: DashboardProps) {
                                 <span>{achievement.gameTitle}</span>
                                 <span>{achievement.unlocked ? t("COMPLETE") : `${achievement.progress.toLocaleString()} / ${achievement.target.toLocaleString()}`}</span>
                               </div>
-                              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><motion.div className="h-full rounded-full bg-primary" initial={prefersReducedMotion ? false : { width: 0 }} animate={{ width: `${achievement.unlocked ? 100 : percent}%` }} transition={{ duration: prefersReducedMotion ? 0 : 0.7, delay: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }} /></div>
+                              <Progress
+                                value={achievement.unlocked ? 100 : percent}
+                                aria-label={`${achievement.title}: ${percent}%`}
+                                className="mt-2 [&_[data-slot=progress-track]]:h-1.5 [&_[data-slot=progress-indicator]]:transition-all [&_[data-slot=progress-indicator]]:duration-700 [&_[data-slot=progress-indicator]]:ease-out"
+                              />
                               {achievement.unlocked && (
                                 <a
                                   href={withBasePath(`/share/achievement/?game=${encodeURIComponent(achievement.gameSlug)}&achievement=${encodeURIComponent(achievement.id)}`)}
