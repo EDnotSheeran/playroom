@@ -88,6 +88,7 @@ kbd { display: inline-grid; width: 16px; height: 16px; place-items: center; bord
 .modal-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .secondary-button { border-color: var(--line); background: #1a261d; color: var(--text); }
 .secondary-button:hover { background: #243329; }
+#share-record[hidden] { display: none; }
 @keyframes appear { from { transform: scale(.88); opacity: .5; } to { transform: scale(1); opacity: 1; } }
 @keyframes score-pop { 0% { opacity: 0; transform: translateY(5px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px); } }
 @media (max-width: 480px) {
