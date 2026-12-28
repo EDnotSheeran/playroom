@@ -32,7 +32,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import type { Game } from "@/lib/games";
-import { withBasePath } from "@/lib/site-config";
 
 const profileUrl = "https://github.com/EDnotSheeran";
 const avatarUrl = "https://avatars.githubusercontent.com/u/55529750?v=4";
@@ -320,7 +319,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                         <div className="relative aspect-[16/9] overflow-hidden bg-muted">
                           {game.cover ? (
                             <img
-                              src={withBasePath(game.cover)}
+                              src={game.cover}
                               alt={`${game.title} cover`}
                               className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
@@ -340,7 +339,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-muted">
                             {game.icon ? (
                               <img
-                                src={withBasePath(game.icon)}
+                                src={game.icon}
                                 alt=""
                                 className="size-full object-cover"
                               />
