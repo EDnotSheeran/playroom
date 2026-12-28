@@ -94,7 +94,7 @@ export function Dashboard({ games }: DashboardProps) {
               variant="outline"
               className="ml-auto border-sidebar-border px-1.5 font-mono text-[9px] text-muted-foreground"
             >
-              V2
+              v0.1.0
             </Badge>
           </Link>
 
