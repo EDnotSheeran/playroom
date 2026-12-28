@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Compass,
-  FolderGit,
   Gamepad2,
   Heart,
   LayoutGrid,
@@ -172,9 +171,7 @@ export function Dashboard({ games, version }: DashboardProps) {
       <div className="mx-auto flex min-h-svh w-full max-w-[1600px]">
         <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex xl:w-64 xl:px-5 xl:py-7">
           <Link href="/" className="mb-14 flex items-center gap-3 px-2" aria-label="Playroom home">
-            <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_0_28px_color-mix(in_oklch,var(--primary)_22%,transparent)]">
-              <Gamepad2 className="size-5" />
-            </span>
+            <img src={withBasePath("/icon.svg")} alt="" className="size-9 rounded-xl" />
             <span className="font-heading text-[19px] font-bold tracking-[-0.07em]">
               PLAY<span className="text-primary">ROOM</span>
             </span>
@@ -226,7 +223,7 @@ export function Dashboard({ games, version }: DashboardProps) {
         <main className="min-w-0 flex-1">
           <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-background/90 px-4 backdrop-blur-xl sm:h-[72px] sm:px-6 lg:px-8 xl:px-10">
             <Link href="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="Playroom home">
-              <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Gamepad2 className="size-[18px]" /></span>
+              <img src={withBasePath("/icon.svg")} alt="" className="size-8 rounded-lg" />
               <span className="font-heading text-base font-bold tracking-[-0.07em]">PLAY<span className="text-primary">ROOM</span></span>
             </Link>
             <div className="hidden font-mono text-[10px] tracking-[0.13em] text-muted-foreground lg:block">
@@ -371,7 +368,7 @@ export function Dashboard({ games, version }: DashboardProps) {
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 font-mono text-[9px] tracking-[0.1em] text-muted-foreground/70">
               <span>© 2026 PLAYROOM</span>
               <span className="hidden sm:inline">MADE FOR THE LOVE OF PLAY <span className="text-primary">♥</span></span>
-              <a href={profileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-primary">BUILT BY EDNOTSHEERAN <FolderGit className="size-3" /><ArrowUpRight className="size-3" /></a>
+              <a href={profileUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 transition-colors hover:text-primary">BUILT BY EDNOTSHEERAN <span className="grid size-6 place-items-center rounded-md bg-white"><img src="https://github.githubassets.com/assets/pinned-octocat-093da3e6fa40.svg" alt="" className="size-4" /></span><ArrowUpRight className="size-3" /></a>
             </footer>
           </div>
 
