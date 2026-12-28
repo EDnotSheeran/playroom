@@ -35,7 +35,3 @@
 .controller-device small{font-family:monospace;font-size:12px;color:#aeb4b4;overflow-wrap:anywhere}
 .controller-ok{font-size:12px;letter-spacing:1px;color:#9bc77b}
 @media(max-width:700px){.controller-tools{margin-left:8px;gap:6px}.controller-status{font-size:11px}.controller-test{font-size:12px}}
-
-/* Visible focus feedback for controller navigation and keyboard users. */
-.nav button.gamepad-focus,.action.gamepad-focus,.pause-box button.gamepad-focus,.controller-dialog button.gamepad-focus{color:#fff;border-color:var(--amber);outline:2px solid var(--amber);outline-offset:3px;transform:translateX(4px)}
-.dialog select:focus-visible,.dialog input:focus-visible,.dialog button:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-color:var(--amber)}
