@@ -9,10 +9,12 @@ const modes=["TEAM DEATHMATCH","FREE-FOR-ALL","DOMINATION","GUN GAME"];
 const state={map:"Dockyard",mode:0,humans:1,bots:5,difficulty:"NORMAL",limit:30,time:8,health:100,classes:["ASSAULT","RANGER","SUPPORT","RECON"],loadout:0};
 let game=null,raf=0,last=0,paused=false,menuFocus=0;
 function drawPreview(){const c=$("#preview"),ctx=c.getContext("2d"),r=c.getBoundingClientRect();c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);let w=r.width,h=r.height;let g=maps[state.map].grid;ctx.fillStyle="#24343a";ctx.fillRect(0,0,w,h);for(let y=0;y<g.length;y++)for(let x=0;x<g[y].length;x++){if(g[y][x]==="1"){ctx.fillStyle=(x+y)%2?"#394447":"#59605b";ctx.fillRect(x*w/g[0].length,y*h/g.length,w/g[0].length+1,h/g.length+1);ctx.fillStyle="#ffffff12";ctx.fillRect(x*w/g[0].length,y*h/g.length,w/g[0].length,2)}}ctx.fillStyle="#d17a3d";ctx.fillRect(w*.15,h*.25,7,7);ctx.fillRect(w*.7,h*.65,7,7)}
-function renderSlots(){let names=["User","Player 2","Player 3","Player 4"];let connected=window.BlackoutGamepad?window.BlackoutGamepad.count():0;$("#playerHeading").textContent=state.humans+" Player"+(state.humans>1?"s":"")+" (4 Max)";$("#slots").innerHTML=Array.from({length:state.humans},(_,i)=>'<div class="slot"><span class="num">'+(i+1)+'</span><span class="name">'+names[i]+'</span><small>'+(i<connected?'CONTROLLER':'LOCAL')+'</small></div>').join("");$("#addHint").textContent=connected?connected+" CONTROLLER"+(connected>1?"S":"")+" CONNECTED · SPLIT SCREEN READY":(state.humans<4?"Connect a controller for Split Screen":"4 local players ready");$("#mapName").textContent=maps[state.map].label;$("#modeName").textContent=modes[state.mode];drawPreview()}
-function syncControllers(){let count=window.BlackoutGamepad?window.BlackoutGamepad.count():0;if(!game&&count>0){state.humans=Math.max(state.humans,Math.min(4,count));renderSlots()}else if(!game){renderSlots()}}
+let lastControllerCount=-1;
+function renderSlots(){let names=["User","Player 2","Player 3","Player 4"];let connected=window.BlackoutGamepad?window.BlackoutGamepad.devices():[];$("#playerHeading").textContent=state.humans+" Player"+(state.humans>1?"s":"")+" (4 Max)";$("#slots").innerHTML=Array.from({length:state.humans},(_,i)=>'<div class="slot"><span class="num">'+(i+1)+'</span><span class="name">'+names[i]+'</span><small>'+(connected[i]?'CONTROLLER':'KEYBOARD')+'</small></div>').join("");$("#addHint").textContent=connected.length?connected.length+" CONTROLLER"+(connected.length>1?"S":"")+" DETECTED · SPLIT SCREEN READY":(state.humans<4?"Connect a controller for Split Screen":"4 local players ready");$("#mapName").textContent=maps[state.map].label;$("#modeName").textContent=modes[state.mode];drawPreview()}
+function syncControllers(){let count=window.BlackoutGamepad?window.BlackoutGamepad.count():0;if(count!==lastControllerCount){lastControllerCount=count;if(!game&&count>0)state.humans=Math.max(state.humans,Math.min(4,count));if(!game)renderSlots()}}
 window.addEventListener("gamepadconnected",syncControllers);
 window.addEventListener("gamepaddisconnected",syncControllers);
+setInterval(syncControllers,400);
 function openDialog(title,fields){$("#dialogTitle").textContent=title;$("#dialogBody").innerHTML=fields;$("#dialogPanel").classList.remove("hidden")}
 function closeDialog(){$("#dialogPanel").classList.add("hidden")}
 function menuAction(a){
@@ -37,7 +39,36 @@ window.addEventListener("keyup",e=>keys[e.code]=false);
 function wallAt(x,y,map){let g=maps[map].grid,ix=Math.floor(x),iy=Math.floor(y);return iy<0||iy>=g.length||ix<0||ix>=g[0].length||g[iy][ix]==="1"}
 function clearPath(a,b,map){let dx=b.x-a.x,dy=b.y-a.y,n=Math.ceil(Math.hypot(dx,dy)*8);for(let i=1;i<n;i++){let t=i/n;if(wallAt(a.x+dx*t,a.y+dy*t,map))return false}return true}
 function spawn(i){const spots=[[1.5,1.5],[10.5,1.5],[1.5,3.5],[6.5,3.5],[1.5,5.5],[10.5,5.5],[2.5,7.5],[8.5,7.5],[5.5,9.5],[9.5,9.5]];return {x:spots[i%spots.length][0],y:spots[i%spots.length][1],a:[0,Math.PI,Math.PI/2,-Math.PI/2][i%4],hp:100,score:0,kills:0,deaths:0,ammo:30,mag:30,reload:0,fire:0,bot:i>=state.humans,alive:true,respawn:0,team:i%2,weapon:state.loadout}}
-function startMatch(){syncControllers();closeDialog();$("#menu").classList.add("hidden");$("#game").classList.remove("hidden");$("#pause").classList.add("hidden");paused=false;let total=state.humans+state.bots;if(state.mode===1)total=Math.max(total,state.humans);total=Math.min(12,Math.max(state.humans,total));game={players:Array.from({length:total},(_,i)=>spawn(i)),time:state.time*60,over:false,lastHit:0};$("#matchInfo").textContent=modes[state.mode]+" · "+maps[state.map].label;let v=$("#viewports");v.innerHTML="";v.style.gridTemplateColumns=layouts[state.humans];v.style.gridTemplateRows=state.humans===3?"1fr 1fr":"1fr";for(let i=0;i<state.humans;i++){let el=document.createElement("div");el.className="viewport";el.innerHTML='<canvas></canvas><div class="hud"><div class="tag">PLAYER '+(i+1)+' <small style="color:#aaa"> / '+(game.players[i].bot?"BOT":"LOCAL")+'</small></div><div class="score" id="score'+i+'">0 ELIMS</div><div class="cross">+</div><div class="health" id="health'+i+'">♥ 100</div><div class="weapon"><span id="weapon'+i+'">'+["ASSAULT RIFLE","RANGER","SUPPORT LMG","RECON"][state.loadout]+'</span><div class="ammo" id="ammo'+i+'">30 / ∞</div></div><div class="hit" id="hit'+i+'">✕</div></div>';v.append(el);el.querySelector("canvas").width=640;el.querySelector("canvas").height=400;el.querySelector(".tag").innerHTML+=' <small style="display:block;font-size:11px;color:#aaa">'+(window.BlackoutGamepad&&window.BlackoutGamepad.count()>i?"XBOX: LS MOVE · RS AIM · RT FIRE · X RELOAD · MENU PAUSE":controls[i].f)+'</small>';font-size:11px;color:#aaa">'+controls[i].f+'</small>'}if(state.humans===3){let third=v.lastElementChild;third.style.gridColumn="1 / span 2";third.style.width="50%";third.style.justifySelf="center"}last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function startMatch(){
+ syncControllers();
+ closeDialog();
+ $("#menu").classList.add("hidden");
+ $("#game").classList.remove("hidden");
+ $("#pause").classList.add("hidden");
+ paused=false;
+ let total=Math.min(12,Math.max(state.humans,state.humans+state.bots));
+ game={players:Array.from({length:total},(_,i)=>spawn(i)),time:state.time*60,over:false,lastHit:0};
+ $("#matchInfo").textContent=modes[state.mode]+" · "+maps[state.map].label;
+ let v=$("#viewports");
+ v.innerHTML="";
+ v.style.gridTemplateColumns=layouts[state.humans];
+ v.style.gridTemplateRows=state.humans===3?"1fr 1fr":"1fr";
+ for(let i=0;i<state.humans;i++){
+  let el=document.createElement("div");
+  el.className="viewport";
+  el.innerHTML='<canvas></canvas><div class="hud"><div class="tag">PLAYER '+(i+1)+'</div><div class="score" id="score'+i+'">0 ELIMS</div><div class="cross">+</div><div class="health" id="health'+i+'">♥ 100</div><div class="weapon"><span id="weapon'+i+'">'+["ASSAULT RIFLE","RANGER","SUPPORT LMG","RECON"][state.loadout]+'</span><div class="ammo" id="ammo'+i+'">30 / ∞</div></div><div class="hit" id="hit'+i+'">✕</div></div>';
+  v.append(el);
+  el.querySelector("canvas").width=640;
+  el.querySelector("canvas").height=400;
+  let connected=window.BlackoutGamepad?window.BlackoutGamepad.devices():[];
+  let hint=connected[i]?"GAMEPAD "+(i+1)+" · LS MOVE · RS AIM · RT/RB FIRE · X RELOAD · MENU PAUSE":controls[i].f;
+  el.querySelector(".tag").innerHTML+=' <small style="display:block;font-size:11px;color:#aaa">'+hint+'</small>';
+ }
+ if(state.humans===3){let third=v.lastElementChild;third.style.gridColumn="1 / span 2";third.style.width="50%";third.style.justifySelf="center"}
+ last=performance.now();
+ cancelAnimationFrame(raf);
+ raf=requestAnimationFrame(loop);
+}
 function togglePause(){if(!game)return;paused=!paused;$("#pause").classList.toggle("hidden",!paused);if(!paused){last=performance.now()}else{cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}}
 $("#pauseBtn").onclick=togglePause;$("#resumeBtn").onclick=togglePause;$("#restartBtn").onclick=()=>startMatch();$("#quitBtn").onclick=()=>{cancelAnimationFrame(raf);game=null;$("#pause").classList.add("hidden");$("#game").classList.add("hidden");$("#menu").classList.remove("hidden");renderSlots()};
 function damage(p,amount,attacker){p.hp-=amount;if(p.hp<=0){p.deaths++;p.alive=false;p.respawn=2.3;p.hp=100;if(attacker&&attacker!==p){attacker.kills++;attacker.score+=100}}}
