@@ -1,0 +1,32 @@
+[
+  {
+    "id": "first-play",
+    "title": "First Play",
+    "description": "Make your first move.",
+    "target": 1
+  },
+  {
+    "id": "getting-started",
+    "title": "Getting Started",
+    "description": "Make 10 moves.",
+    "target": 10
+  },
+  {
+    "id": "big-merger",
+    "title": "Big Merger",
+    "description": "Create a 512 tile.",
+    "target": 512
+  },
+  {
+    "id": "almost-there",
+    "title": "Almost There",
+    "description": "Create a 1024 tile.",
+    "target": 1024
+  },
+  {
+    "id": "2048-master",
+    "title": "2048 Master",
+    "description": "Create the 2048 tile.",
+    "target": 2048
+  }
+]
