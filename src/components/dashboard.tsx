@@ -79,7 +79,7 @@ export function Dashboard({ games }: DashboardProps) {
     <div className="min-h-svh bg-background text-foreground">
       <div className="mx-auto flex min-h-svh w-full max-w-[1600px]">
         <aside className="hidden w-[248px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-5 py-7 md:flex">
-          <a
+          <Link
             href="/"
             className="mb-14 flex items-center gap-3 px-2"
             aria-label="Playroom home"
@@ -96,7 +96,7 @@ export function Dashboard({ games }: DashboardProps) {
             >
               V2
             </Badge>
-          </a>
+          </Link>
 
           <div className="mb-3 px-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">
             YOUR SPACE
