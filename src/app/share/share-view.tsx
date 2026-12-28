@@ -90,7 +90,7 @@ export function ShareView({ kind }: { kind: ShareKind }) {
           PLAYROOM
         </a>
         {status === "loading" ? (
-          <Card className="gap-5 rounded-2xl border-border bg-card p-6 shadow-xl sm:p-8">
+          <Card role="status" aria-label="Loading shared content" aria-busy="true" className="gap-5 rounded-2xl border-border bg-card p-6 shadow-xl sm:p-8">
             <div className="space-y-3">
               <Skeleton className="mx-auto size-16 rounded-2xl" />
               <Skeleton className="mx-auto h-3 w-36" />
