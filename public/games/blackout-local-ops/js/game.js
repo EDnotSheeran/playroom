@@ -36,6 +36,8 @@ const controls=[
 const keys={};
 window.addEventListener("keydown",e=>{keys[e.code]=true;if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.code))e.preventDefault();if(e.code==="Escape"&&game)togglePause()});
 window.addEventListener("keyup",e=>keys[e.code]=false);
+function handleMenuGamepad(){if(game||!window.BlackoutGamepad)return;if(!$("#controllerPanel").classList.contains("hidden")||!$("#dialogPanel").classList.contains("hidden"))return;let pads=window.BlackoutGamepad.poll();if(!pads.length)return;let buttons=pads[0].justPressed,items=$("#mainNav button");if(buttons[12])menuFocus=(menuFocus+items.length-1)%items.length;if(buttons[13])menuFocus=(menuFocus+1)%items.length;items.forEach((item,index)=>item.classList.toggle("active",index===menuFocus));if(buttons[0]||buttons[9]){let selected=items[menuFocus];if(selected)menuAction(selected.dataset.action)}}
+setInterval(handleMenuGamepad,70);
 function wallAt(x,y,map){let g=maps[map].grid,ix=Math.floor(x),iy=Math.floor(y);return iy<0||iy>=g.length||ix<0||ix>=g[0].length||g[iy][ix]==="1"}
 function clearPath(a,b,map){let dx=b.x-a.x,dy=b.y-a.y,n=Math.ceil(Math.hypot(dx,dy)*8);for(let i=1;i<n;i++){let t=i/n;if(wallAt(a.x+dx*t,a.y+dy*t,map))return false}return true}
 function spawn(i){const spots=[[1.5,1.5],[10.5,1.5],[1.5,3.5],[6.5,3.5],[1.5,5.5],[10.5,5.5],[2.5,7.5],[8.5,7.5],[5.5,9.5],[9.5,9.5]];return {x:spots[i%spots.length][0],y:spots[i%spots.length][1],a:[0,Math.PI,Math.PI/2,-Math.PI/2][i%4],hp:100,score:0,kills:0,deaths:0,ammo:30,mag:30,reload:0,fire:0,bot:i>=state.humans,alive:true,respawn:0,team:i%2,weapon:state.loadout}}
