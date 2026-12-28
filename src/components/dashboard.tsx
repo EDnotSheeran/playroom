@@ -262,7 +262,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                 onClick={() => { setActiveItem(label); setSearch(""); }}
               >
                 <Icon className={`size-[17px] ${activeItem === label ? "text-primary" : ""}`} />
-                {label}
+                {t(label)}
                 {label === "Favorites" && favorites.length > 0 && (
                   <span className="ml-auto font-mono text-[10px] text-muted-foreground">{favorites.length}</span>
                 )}
@@ -380,7 +380,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                 </div>
                 {activeItem !== "Achievements" && (
                   <Button variant="outline" size="sm" className="gap-2 border-border bg-card text-xs text-muted-foreground" onClick={() => setSearch("")}>
-                    <Settings2 className="size-3.5" /> Clear search
+                    <Settings2 className="size-3.5" /> {t("Clear search")}
                   </Button>
                 )}
               </div>
