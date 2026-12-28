@@ -3,6 +3,14 @@
 
   const SIZE = 4;
   const BEST_KEY = "playroom-2048-best";
+  const storage = window.PlayroomStorage;
+  const achievementDefinitions = [
+    { id: "first-play", title: "First Play", description: "Make your first move.", target: 1 },
+    { id: "getting-started", title: "Getting Started", description: "Make 10 moves.", target: 10 },
+    { id: "big-merger", title: "Big Merger", description: "Create a 512 tile.", target: 512 },
+    { id: "almost-there", title: "Almost There", description: "Create a 1024 tile.", target: 1024 },
+    { id: "2048-master", title: "2048 Master", description: "Create the 2048 tile.", target: 2048 }
+  ];
   const boardElement = document.getElementById("board");
   const scoreElement = document.getElementById("score");
   const bestElement = document.getElementById("best");
@@ -29,6 +37,31 @@
     } catch {
       return 0;
     }
+  }
+
+  if (storage) {
+    storage.defineAchievements("2048", achievementDefinitions);
+  }
+
+  function highestTile() {
+    return Math.max(0, ...board.flat());
+  }
+
+  function recordMoveProgress() {
+    if (!storage) return;
+    const maximum = highestTile();
+    storage.updateAchievementProgress("2048", "first-play", 1);
+    storage.updateAchievementProgress("2048", "getting-started", movesMade);
+    storage.updateAchievementProgress("2048", "big-merger", maximum);
+    storage.updateAchievementProgress("2048", "almost-there", maximum);
+    storage.updateAchievementProgress("2048", "2048-master", maximum);
+    const previousStats = storage.getStats("2048");
+    storage.saveStats("2048", {
+      ...previousStats,
+      totalMoves: (previousStats.totalMoves || 0) + 1,
+      bestScore: Math.max(previousStats.bestScore || 0, score),
+      highestTile: Math.max(previousStats.highestTile || 0, maximum)
+    });
   }
 
   function emptyBoard() {
