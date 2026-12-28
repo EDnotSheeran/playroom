@@ -12,7 +12,8 @@ public/games/
     ├── index.html
     ├── cover.svg
     ├── icon.svg
-    ├── game.js
+    ├── achievements.json
+    └── game.js
     └── assets/
 ```
 
@@ -43,7 +44,7 @@ The helper exposes `window.PlayroomStorage` and stores data under versioned, gam
 - `playroom:game:<slug>:achievements`
 - `playroom:game:<slug>:stats`
 
-Achievement records use schema version 1 and contain `gameSlug` plus an `achievements` array. Each achievement has a stable `id`, `title`, `description`, `target`, `progress`, `unlocked`, and `unlockedAt` field. Keep IDs stable between game updates so existing player progress is retained.
+Declare each game's achievement catalogue in its `achievements.json` file. The catalog discovery script includes these definitions in `src/data/games.json`, so locked achievements are visible before a player launches the game. Achievement records saved by the game use schema version 1 and contain `gameSlug` plus an `achievements` array. Each achievement has a stable `id`, `title`, `description`, `target`, `progress`, `unlocked`, and `unlockedAt` field. Keep IDs stable between game updates so existing player progress is retained.
 
 Available methods:
 
