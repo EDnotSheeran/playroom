@@ -80,16 +80,19 @@ function readAchievements(games: Game[]): Achievement[] {
       achievements?: Omit<Achievement, "gameSlug" | "gameTitle">[];
     } | null>(`playroom:game:${game.slug}:achievements`, null);
 
-    if (
-      !data ||
-      data.schemaVersion !== 1 ||
-      data.gameSlug !== game.slug ||
-      !Array.isArray(data.achievements)
-    ) {
-      return [];
-    }
+    const records = data &&
+      data.schemaVersion === 1 &&
+      data.gameSlug === game.slug &&
+      Array.isArray(data.achievements)
+      ? data.achievements
+      : (game.achievements ?? []).map((definition) => ({
+          ...definition,
+          progress: 0,
+          unlocked: false,
+          unlockedAt: null,
+        }));
 
-    return data.achievements.map((achievement) => ({
+    return records.map((achievement) => ({
       ...achievement,
       progress: Math.max(0, Math.min(achievement.target || 0, achievement.progress || 0)),
       gameSlug: game.slug,
