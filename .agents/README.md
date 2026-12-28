@@ -7,7 +7,12 @@ This directory contains model-agnostic guidance for AI agents working on PLAYROO
 - `rules/`: authoritative project rules and technical constraints.
 - `memory/`: durable project decisions and memory protocol.
 - `planning/`: reusable task-plan template.
+- `workflows/`: model-agnostic specialist-agent handoff and delivery process.
 - `skills/`: reusable task workflows and tool-specific guidance.
+
+## Agent workflow
+
+For substantial work, follow `.agents/workflows/agent-handoff.md` to coordinate planner, implementer, reviewer, tester, and owner acceptance. This is a process contract; do not assume the active harness supports automatic delegation.
 
 ## PLAYROOM skills
 
