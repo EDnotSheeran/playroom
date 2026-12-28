@@ -21,7 +21,7 @@ import {
   Play,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +42,13 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { Game } from "@/lib/games";
 import { withBasePath } from "@/lib/site-config";
 
@@ -462,60 +469,92 @@ export function Dashboard({ games, version }: DashboardProps) {
             ))}
           </motion.nav>
 
-          <AnimatePresence>
-          {settingsOpen && (
-            <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" initial={prefersReducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
-              <motion.section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-6" initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }} transition={springTransition}>
-                <div className="mb-6 flex items-start justify-between gap-4">
-                  <div>
-                    <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-primary"><Settings className="size-3.5" /> PLAYROOM</div>
-                    <h2 id="settings-title" className="font-heading text-xl font-semibold tracking-tight">{t("Settings")}</h2>
+          <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+            <DialogContent
+              showCloseButton={false}
+              className="w-full max-w-md rounded-2xl border-border bg-card p-5 shadow-2xl sm:p-6"
+            >
+              <DialogHeader className="mb-2 flex-row items-start justify-between gap-4 space-y-0">
+                <div>
+                  <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-primary">
+                    <Settings className="size-3.5" /> PLAYROOM
                   </div>
-                  <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(false)} aria-label={t("Close")} className="size-8 text-muted-foreground">×</Button>
+                  <DialogTitle className="font-heading text-xl font-semibold tracking-tight">
+                    {t("Settings")}
+                  </DialogTitle>
                 </div>
-                <div className="space-y-6">
-                  <div>
-                    <label htmlFor="playroom-language" className="mb-2 block text-sm font-medium">{t("Language")}</label>
-                    <Combobox
-                      value={language}
-                      onValueChange={(value) => {
-                        if (value === "pt-BR" || value === "en") {
-                          changeLanguage(value);
-                        }
-                      }}
-                      items={[
-                        { label: "Português (Brasil)", value: "pt-BR" },
-                        { label: "English", value: "en" },
-                      ]}
+                <DialogClose
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={t("Close")}
+                      className="size-8 shrink-0 text-muted-foreground"
                     >
-                      <ComboboxInput
-                        id="playroom-language"
-                        aria-label={t("Language")}
-                        placeholder={t("Select a language")}
-                        className="h-11 w-full rounded-lg border border-input bg-background text-sm"
-                        showTrigger
-                      />
-                      <ComboboxContent>
-                        <ComboboxEmpty>{t("No language found.")}</ComboboxEmpty>
-                        <ComboboxList>
-                          <ComboboxItem value="pt-BR">Português (Brasil)</ComboboxItem>
-                          <ComboboxItem value="en">English</ComboboxItem>
-                        </ComboboxList>
-                      </ComboboxContent>
-                    </Combobox>
-                  </div>
-                  <div>
-                    <p className="mb-2 text-sm font-medium">{t("Appearance")}</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button variant={theme === "light" ? "default" : "outline"} onClick={() => { if (theme === "dark") toggleTheme(); }} className="justify-center gap-2"><Sun className="size-4" /> {t("Light appearance")}</Button>
-                      <Button variant={theme === "dark" ? "default" : "outline"} onClick={() => { if (theme === "light") toggleTheme(); }} className="justify-center gap-2"><Moon className="size-4" /> {t("Dark appearance")}</Button>
-                    </div>
+                      ×
+                    </Button>
+                  }
+                />
+              </DialogHeader>
+              <div className="space-y-6">
+                <div>
+                  <label htmlFor="playroom-language" className="mb-2 block text-sm font-medium">
+                    {t("Language")}
+                  </label>
+                  <Combobox
+                    value={language}
+                    onValueChange={(value) => {
+                      if (value === "pt-BR" || value === "en") {
+                        changeLanguage(value);
+                      }
+                    }}
+                    items={[
+                      { label: "Português (Brasil)", value: "pt-BR" },
+                      { label: "English", value: "en" },
+                    ]}
+                  >
+                    <ComboboxInput
+                      id="playroom-language"
+                      aria-label={t("Language")}
+                      placeholder={t("Select a language")}
+                      className="h-11 w-full rounded-lg border border-input bg-background text-sm"
+                      showTrigger
+                    />
+                    <ComboboxContent>
+                      <ComboboxEmpty>{t("No language found.")}</ComboboxEmpty>
+                      <ComboboxList>
+                        <ComboboxItem value="pt-BR">Português (Brasil)</ComboboxItem>
+                        <ComboboxItem value="en">English</ComboboxItem>
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
+                </div>
+                <div>
+                  <p className="mb-2 text-sm font-medium">{t("Appearance")}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant={theme === "light" ? "default" : "outline"}
+                      onClick={() => {
+                        if (theme === "dark") toggleTheme();
+                      }}
+                      className="justify-center gap-2"
+                    >
+                      <Sun className="size-4" /> {t("Light appearance")}
+                    </Button>
+                    <Button
+                      variant={theme === "dark" ? "default" : "outline"}
+                      onClick={() => {
+                        if (theme === "light") toggleTheme();
+                      }}
+                      className="justify-center gap-2"
+                    >
+                      <Moon className="size-4" /> {t("Dark appearance")}
+                    </Button>
                   </div>
                 </div>
-              </motion.section>
-            </motion.div>
-          )}
-          </AnimatePresence>
+              </div>
+            </DialogContent>
+          </Dialog>
         </main>
       </div>
     </motion.div>
