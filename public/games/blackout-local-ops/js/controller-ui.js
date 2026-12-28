@@ -5,6 +5,7 @@
   const list = document.getElementById("controllerList");
   const open = document.getElementById("controllerTestButton");
   const close = document.getElementById("controllerClose");
+  const refresh = document.getElementById("controllerRefresh");
   const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function render() {
     if (!window.BlackoutGamepad) {
@@ -34,6 +35,8 @@
   function hide() { if (panel) panel.classList.add("hidden"); }
   open?.addEventListener("click", show);
   close?.addEventListener("click", hide);
+  refresh?.addEventListener("click", render);
+  window.addEventListener("blackout-controller-refresh", render);
   window.addEventListener("gamepadconnected", render);
   window.addEventListener("gamepaddisconnected", render);
   window.addEventListener("keydown", (event) => { if (event.key === "Escape") hide(); });
