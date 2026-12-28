@@ -35,3 +35,22 @@
 .controller-device small{font-family:monospace;font-size:12px;color:#aeb4b4;overflow-wrap:anywhere}
 .controller-ok{font-size:12px;letter-spacing:1px;color:#9bc77b}
 @media(max-width:700px){.controller-tools{margin-left:8px;gap:6px}.controller-status{font-size:11px}.controller-test{font-size:12px}}
+
+
+/* Per-player pre-match class selection overlay */
+.class-picker{position:absolute;z-index:7;inset:8% 7%;padding:clamp(10px,2vw,22px);background:rgba(5,7,8,.78);border:1px solid #ffffff35;backdrop-filter:blur(3px);display:flex;flex-direction:column;gap:10px;text-shadow:0 2px 5px #000}
+.class-picker.hidden{display:none!important}
+.class-picker-head{display:flex;align-items:center;justify-content:space-between;font-size:clamp(17px,2.3vw,28px);font-weight:900;letter-spacing:1px}
+.class-countdown{color:var(--orange);font-size:clamp(30px,4vw,48px);font-variant-numeric:tabular-nums}
+.class-picker-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;flex:1;min-height:0}
+.class-choice{min-width:0;text-align:left;padding:8px 10px;background:#141719d9;border:1px solid #ffffff35;color:#ddd;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.class-choice b{font-size:clamp(15px,2vw,23px);color:#fff}
+.class-choice small{font-size:clamp(11px,1.3vw,16px);color:#d7a16e}
+.class-choice em{font-size:clamp(10px,1.1vw,13px);color:#aaa;font-style:normal}
+.class-choice.selected{border-color:var(--orange);background:#6b2b12b8}
+.class-choice.selected b{color:var(--orange)}
+.class-choice.confirmed{background:#27402cbb;border-color:#86b77b}
+.class-choice.confirmed b{color:#b8d89b}
+.class-status{font-size:clamp(13px,1.6vw,18px);font-weight:800;color:var(--orange);letter-spacing:1px}
+.class-controls{font-size:clamp(10px,1.2vw,14px);color:#bbb}
+@media(max-width:600px){.class-picker{inset:4%;gap:6px}.class-picker-list{gap:4px}.class-choice{padding:5px}}

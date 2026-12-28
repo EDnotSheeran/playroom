@@ -64,6 +64,50 @@ setInterval(handleMenuGamepad,70);
 function wallAt(x,y,map){let g=maps[map].grid,ix=Math.floor(x),iy=Math.floor(y);return iy<0||iy>=g.length||ix<0||ix>=g[0].length||g[iy][ix]==="1"}
 function clearPath(a,b,map){let dx=b.x-a.x,dy=b.y-a.y,n=Math.ceil(Math.hypot(dx,dy)*8);for(let i=1;i<n;i++){let t=i/n;if(wallAt(a.x+dx*t,a.y+dy*t,map))return false}return true}
 function spawn(i){const spots=[[1.5,1.5],[10.5,1.5],[1.5,3.5],[6.5,3.5],[1.5,5.5],[10.5,5.5],[2.5,7.5],[8.5,7.5],[5.5,9.5],[9.5,9.5]];return {x:spots[i%spots.length][0],y:spots[i%spots.length][1],a:[0,Math.PI,Math.PI/2,-Math.PI/2][i%4],hp:100,score:0,kills:0,deaths:0,ammo:30,mag:30,reload:0,fire:0,bot:i>=state.humans,alive:true,respawn:0,team:i%2,weapon:state.loadout}}
+const classChoices=[
+ {name:"ASSAULT",weapon:"ASSAULT RIFLE",detail:"Balanced rifle · reliable at all ranges"},
+ {name:"RANGER",weapon:"RANGER",detail:"Precision rifle · controlled engagements"},
+ {name:"SUPPORT",weapon:"SUPPORT LMG",detail:"Heavy weapon · sustained fire"},
+ {name:"RECON",weapon:"RECON",detail:"Light weapon · fast handling"},
+ {name:"CUSTOM",weapon:"CUSTOM LOADOUT",detail:"Your saved Create a Class loadout"}
+];
+function paintClassPicker(){
+ if(!game?.classSelect?.active)return;
+ const phase=game.classSelect;
+ for(let i=0;i<state.humans;i++){
+  const panel=$("#classPicker"+i);if(!panel)continue;
+  const chosen=phase.selected[i],confirmed=phase.confirmed[i];
+  panel.querySelector(".class-countdown").textContent=Math.max(0,Math.ceil(phase.remaining));
+  panel.querySelector(".class-status").textContent=confirmed?"READY — WAITING FOR PLAYERS":"CHOOSE YOUR CLASS";
+  panel.querySelectorAll(".class-choice").forEach((button,index)=>{
+   button.classList.toggle("selected",index===chosen);
+   button.classList.toggle("confirmed",confirmed&&index===chosen);
+  });
+ }
+}
+function moveClassChoice(player,delta){
+ const phase=game?.classSelect;if(!phase?.active||phase.confirmed[player])return;
+ phase.selected[player]=(phase.selected[player]+delta+classChoices.length)%classChoices.length;
+ paintClassPicker();
+}
+function confirmClassChoice(player){
+ const phase=game?.classSelect;if(!phase?.active)return;
+ phase.confirmed[player]=true;
+ paintClassPicker();
+ if(phase.confirmed.every(Boolean))finishClassSelection();
+}
+function finishClassSelection(){
+ if(!game?.classSelect?.active)return;
+ game.players.forEach((player,index)=>{
+  if(index<state.humans){
+   const choice=game.classSelect.selected[index];
+   player.weapon=choice===4?state.loadout:choice;
+  }else player.weapon=index%4;
+ });
+ game.classSelect.active=false;
+ $("#viewports").querySelectorAll(".class-picker").forEach(panel=>panel.classList.add("hidden"));
+ last=performance.now();
+}
 function startMatch(){
  syncControllers();
  closeDialog();
@@ -72,7 +116,7 @@ function startMatch(){
  $("#pause").classList.add("hidden");
  paused=false;
  let total=Math.min(12,Math.max(state.humans,state.humans+state.bots));
- game={players:Array.from({length:total},(_,i)=>spawn(i)),time:state.time*60,over:false,lastHit:0};
+ game={players:Array.from({length:total},(_,i)=>spawn(i)),time:state.time*60,over:false,lastHit:0,classSelect:{active:true,remaining:10,selected:Array(state.humans).fill(0),confirmed:Array(state.humans).fill(false),axisDirection:Array(state.humans).fill(0),nextMove:Array(state.humans).fill(0)}};
  $("#matchInfo").textContent=modes[state.mode]+" · "+maps[state.map].label;
  let v=$("#viewports");
  v.innerHTML="";
@@ -81,8 +125,12 @@ function startMatch(){
  for(let i=0;i<state.humans;i++){
   let el=document.createElement("div");
   el.className="viewport";
-  el.innerHTML='<canvas></canvas><div class="hud"><div class="tag">PLAYER '+(i+1)+'</div><div class="score" id="score'+i+'">0 ELIMS</div><div class="cross">+</div><div class="health" id="health'+i+'">♥ 100</div><div class="weapon"><span id="weapon'+i+'">'+["ASSAULT RIFLE","RANGER","SUPPORT LMG","RECON"][state.loadout]+'</span><div class="ammo" id="ammo'+i+'">30 / ∞</div></div><div class="hit" id="hit'+i+'">✕</div></div>';
+  el.innerHTML='<canvas></canvas><div class="hud"><div class="tag">PLAYER '+(i+1)+'</div><div class="score" id="score'+i+'">0 ELIMS</div><div class="cross">+</div><div class="health" id="health'+i+'">♥ 100</div><div class="weapon"><span id="weapon'+i+'">'+["ASSAULT RIFLE","RANGER","SUPPORT LMG","RECON"][state.loadout]+'</span><div class="ammo" id="ammo'+i+'">30 / ∞</div></div><div class="hit" id="hit'+i+'">✕</div></div><div class="class-picker" id="classPicker'+i+'"><div class="class-picker-head"><span>SELECT YOUR CLASS</span><strong class="class-countdown">10</strong></div><div class="class-picker-list">'+classChoices.map((choice,index)=>'<button type="button" class="class-choice" data-class="'+index+'"><b>'+choice.name+'</b><small>'+choice.weapon+'</small><em>'+choice.detail+'</em></button>').join("")+'</div><div class="class-status">CHOOSE YOUR CLASS</div><div class="class-controls">D-PAD / LS SELECT · A CONFIRM</div></div>';
   v.append(el);
+  el.querySelectorAll(".class-choice").forEach(button=>button.addEventListener("click",()=>{
+   const phase=game?.classSelect;if(!phase?.active||phase.confirmed[i])return;
+   phase.selected[i]=Number(button.dataset.class);confirmClassChoice(i);
+  }));
   el.querySelector("canvas").width=640;
   el.querySelector("canvas").height=400;
   let connected=window.BlackoutGamepad?window.BlackoutGamepad.devices():[];
@@ -110,6 +158,20 @@ function renderView(ctx,p){let w=ctx.canvas.width,h=ctx.canvas.height;ctx.fillSt
  // Weapon silhouette
  ctx.fillStyle="#111416";ctx.beginPath();ctx.moveTo(w*.57,h);ctx.lineTo(w*.59,h*.82);ctx.lineTo(w*.68,h*.74);ctx.lineTo(w*.76,h*.81);ctx.lineTo(w*.83,h);ctx.fill();ctx.fillStyle="#44494a";ctx.fillRect(w*.68,h*.79,w*.08,h*.13);ctx.fillStyle="#777";ctx.fillRect(w*.72,h*.75,w*.025,h*.06);
 }
-function loop(now){if(!game)return;const pads=window.BlackoutGamepad?window.BlackoutGamepad.poll():[];if(paused){const b=pads[0]?.justPressed||[],items=[$("#resumeBtn"),$("#restartBtn"),$("#quitBtn")];let focus=items.findIndex(el=>el.classList.contains("gamepad-focus"));if(focus<0)focus=0;if(b[12]||b[14])focus=(focus+items.length-1)%items.length;if(b[13]||b[15])focus=(focus+1)%items.length;items.forEach((el,i)=>{el.classList.toggle("gamepad-focus",i===focus);if(i===focus)el.focus({preventScroll:true})});if(b[0]||b[9]){items[focus].click();return}if(b[1]||pads.some(p=>p.pause)){togglePause();if(!paused){last=now;raf=requestAnimationFrame(loop)}return}raf=requestAnimationFrame(loop);return}if(pads.some(p=>p.pause)){togglePause();return}let dt=Math.min(.04,(now-last)/1000);last=now;update(dt,pads);game.players.slice(0,state.humans).forEach((p,i)=>{let el=$("#viewports").children[i];if(!el)return;renderView(el.querySelector("canvas").getContext("2d"),p);$("#score"+i).textContent=p.kills+" ELIMS";$("#health"+i).textContent="♥ "+Math.ceil(p.hp);$("#ammo"+i).textContent=p.ammo+" / ∞"});if(game.over){if(keys.Enter){game=null;$("#game").classList.add("hidden");$("#menu").classList.remove("hidden");$("#roundMessage").classList.add("hidden");renderSlots();return}}else{let timer=Math.max(0,Math.ceil(game.time));$("#matchInfo").textContent=modes[state.mode]+" · "+String(Math.floor(timer/60)).padStart(2,"0")+":"+String(timer%60).padStart(2,"0")+" · LIMIT "+state.limit}raf=requestAnimationFrame(loop)}
+function loop(now){if(!game)return;const pads=window.BlackoutGamepad?window.BlackoutGamepad.poll():[];if(game.classSelect?.active){
+ const phase=game.classSelect,dt=Math.min(.1,(now-last)/1000);last=now;phase.remaining-=dt;
+ phase.selected.forEach((selected,i)=>{
+  if(phase.confirmed[i])return;
+  const pad=pads[i],b=pad?.justPressed||[],axis=pad?.axes?.[1]||0,dir=b[12]?-1:b[13]?1:axis<-.6?-1:axis>.6?1:0;
+  if(dir){const t=Date.now();if(dir!==phase.axisDirection[i]||t>=phase.nextMove[i]){moveClassChoice(i,dir);phase.nextMove[i]=t+260}}
+  phase.axisDirection[i]=dir;
+  if(b[0]||b[9])confirmClassChoice(i);
+  if(!pad&&i===0&&(keys.ArrowLeft||keys.ArrowRight)){moveClassChoice(i,keys.ArrowLeft?-1:1)}
+  if(!pad&&i===0&&keys.Enter)confirmClassChoice(i);
+ });
+ paintClassPicker();
+ if(phase.remaining<=0||phase.confirmed.every(Boolean))finishClassSelection();
+ if(game?.classSelect?.active){raf=requestAnimationFrame(loop);return}
+ }if(paused){const b=pads[0]?.justPressed||[],items=[$("#resumeBtn"),$("#restartBtn"),$("#quitBtn")];let focus=items.findIndex(el=>el.classList.contains("gamepad-focus"));if(focus<0)focus=0;if(b[12]||b[14])focus=(focus+items.length-1)%items.length;if(b[13]||b[15])focus=(focus+1)%items.length;items.forEach((el,i)=>{el.classList.toggle("gamepad-focus",i===focus);if(i===focus)el.focus({preventScroll:true})});if(b[0]||b[9]){items[focus].click();return}if(b[1]||pads.some(p=>p.pause)){togglePause();if(!paused){last=now;raf=requestAnimationFrame(loop)}return}raf=requestAnimationFrame(loop);return}if(pads.some(p=>p.pause)){togglePause();return}let dt=Math.min(.04,(now-last)/1000);last=now;update(dt,pads);game.players.slice(0,state.humans).forEach((p,i)=>{let el=$("#viewports").children[i];if(!el)return;renderView(el.querySelector("canvas").getContext("2d"),p);$("#score"+i).textContent=p.kills+" ELIMS";$("#health"+i).textContent="♥ "+Math.ceil(p.hp);$("#ammo"+i).textContent=p.ammo+" / ∞"});if(game.over){if(keys.Enter){game=null;$("#game").classList.add("hidden");$("#menu").classList.remove("hidden");$("#roundMessage").classList.add("hidden");renderSlots();return}}else{let timer=Math.max(0,Math.ceil(game.time));$("#matchInfo").textContent=modes[state.mode]+" · "+String(Math.floor(timer/60)).padStart(2,"0")+":"+String(timer%60).padStart(2,"0")+" · LIMIT "+state.limit}raf=requestAnimationFrame(loop)}
 renderSlots();syncControllers();window.addEventListener("resize",drawPreview);
 })();
