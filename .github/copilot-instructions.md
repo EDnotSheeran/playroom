@@ -9,7 +9,19 @@ Before making changes:
 1. Read the root `AGENTS.md`.
 2. Read `.agents/README.md`.
 3. Read `.agents/rules/project.md`.
-4. Read any task-specific instructions under `.github/instructions/` and the relevant skill under `.agents/skills/`.
+4. Read any task-specific instructions under `.github/instructions/`.
+5. Load the most relevant skill under `.agents/skills/` before specialized work.
+
+## Skill selection
+
+Use the matching PLAYROOM skill when the task involves:
+
+- Adding or integrating a browser game: `playroom-add-game`.
+- Implementing an application feature or bug fix: `playroom-feature-development`.
+- Dictionaries, language selection, or translated UI: `playroom-localization`.
+- Keyboard, focus, contrast, touch targets, or screen-reader behavior: `playroom-accessibility-audit`.
+
+For UI component and animation tasks, also follow the existing shadcn and Motion skills where applicable.
 
 ## Working agreement
 
@@ -26,14 +38,14 @@ Before making changes:
 
 ## Validation
 
-Use the scripts defined in `package.json` when available:
+Use the scripts defined in `package.json` when appropriate:
 
 - `npm run lint`
 - `npm run build`
 
 The build runs `npm run catalog` through `prebuild`. Be aware that this may update the generated game catalog when game folders change. Review generated changes rather than discarding them blindly.
 
-If commands cannot be run in the current environment, say so and provide the exact commands the project owner should run.
+When the local agent has terminal access, run the relevant checks yourself instead of routinely asking the project owner to execute them. If a check cannot be run, explain why and provide the exact command.
 
 ## Task completion
 
