@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PLAYROOM
 
-## Getting Started
+A personal arcade for discovering, collecting, and playing independent browser games.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 App Router
+- React 19
+- Tailwind CSS v4
+- shadcn/ui with Base UI primitives
+- Static export hosted on GitHub Pages
+
+## Local development
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Add a game
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a folder inside `public/games/`. Every game must include an `index.html` entry point.
 
-## Learn More
+```text
+public/games/
+└── my-game/
+    ├── index.html
+    ├── cover.svg
+    ├── icon.svg
+    ├── styles/
+    ├── scripts/
+    └── assets/
+```
 
-To learn more about Next.js, take a look at the following resources:
+The cover and icon can be SVG or PNG and are optional. The folder name becomes the initial display title. Use relative asset paths inside each game.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The catalog is discovered automatically before every production build:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run catalog
+npm run build
+```
 
-## Deploy on Vercel
+No dashboard code changes are needed when adding or removing a valid game folder.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+See [public/games/README.md](public/games/README.md) for the complete game folder convention.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## GitHub Pages
+
+The production workflow deploys the `out/` directory to GitHub Pages whenever changes are pushed to `main`.
+
+The repository project site uses:
+
+`https://ednotsheeran.github.io/games/`
+
+The build defaults to `NEXT_PUBLIC_BASE_PATH=/games`. In the repository settings, configure **Pages → Build and deployment → Source → GitHub Actions**.
+
+## Future custom domain
+
+When a custom domain is ready:
+
+1. Add the domain to GitHub Pages settings and create the required DNS records.
+2. Add a `public/CNAME` file containing the domain.
+3. Change the `NEXT_PUBLIC_BASE_PATH` value in `.github/workflows/deploy.yml` from `/games` to an empty string.
+
+The application and game folder structure do not need to change.
+
+## Build
+
+```bash
+npm run build
+```
+
+Next.js writes the static site to `out/`.
