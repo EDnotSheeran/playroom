@@ -2,7 +2,9 @@ const configuredBasePath = process.env.NEXT_PUBLIC_BASE_PATH;
 
 export const basePath =
   configuredBasePath === undefined
-    ? "/games"
+    ? process.env.NODE_ENV === "production"
+      ? "/games"
+      : ""
     : configuredBasePath.replace(/\/$/, "");
 
 export function withBasePath(path: string) {
