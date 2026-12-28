@@ -116,3 +116,54 @@
 .class-choice b{font-size:clamp(17px,2vw,23px)}
 .class-picker-footer{font-size:clamp(11px,1.25vw,15px);padding-top:10px}
 @media(max-width:600px){.class-picker{inset:2%;padding:8px}.class-picker-body{grid-template-columns:minmax(84px,27%) 1fr;gap:6px}.class-detail-grid{grid-template-columns:1fr 1fr;gap:4px}.weapon-art{height:75px}.attachment-item img{width:28px;height:26px}.perk-row>img{width:34px;height:34px}.perk-row{min-height:35px}.soldier-art{width:50px;height:60px}}
+
+/* Compact class selection to fit the viewport without inner scrolling */
+.class-picker{inset:5% 4%;padding:clamp(9px,1.25vw,16px);gap:clamp(5px,.75vw,9px);overflow:hidden}
+.class-picker-head{font-size:clamp(20px,2.6vw,32px);padding-bottom:7px}
+.class-picker-body{grid-template-columns:minmax(105px,22%) minmax(0,1fr);gap:clamp(8px,1.25vw,16px);min-height:0;overflow:hidden}
+.class-detail{overflow:hidden;min-height:0}
+.class-detail-grid{height:100%;grid-template-columns:minmax(0,1.12fr) minmax(115px,.88fr);gap:clamp(7px,1vw,13px);overflow:hidden}
+.class-primary{min-height:0;overflow:hidden}
+.weapon-art{height:clamp(78px,11vw,125px);max-height:125px;margin:2px 0}
+.class-primary h3{font-size:clamp(16px,1.9vw,23px);margin:1px 0}
+.attachment-list{gap:4px;margin:3px 0 6px}
+.attachment-item{min-height:35px;padding:3px 5px;gap:5px}
+.attachment-item img{width:clamp(30px,3.5vw,43px);height:clamp(25px,3vw,36px)}
+.attachment-item span{font-size:clamp(8px,.95vw,11px)}
+.secondary-row{min-height:clamp(48px,6vw,68px);padding:3px 8px}
+.secondary-art{height:clamp(42px,5.5vw,62px)}
+.secondary-row b{font-size:clamp(11px,1.2vw,15px)}
+.class-perks{gap:clamp(4px,.65vw,7px);min-height:0;overflow:hidden}
+.perk-row{min-height:clamp(48px,5.7vw,65px);padding:4px 6px;gap:4px}
+.perk-row>img{width:clamp(38px,4.7vw,56px);height:clamp(38px,4.7vw,56px)}
+.perk-row.equipment>img{width:clamp(32px,4vw,46px);height:clamp(36px,4.4vw,51px);margin-right:3px}
+.perk-row b{font-size:clamp(10px,1.15vw,14px)}
+.class-kicker{font-size:clamp(8px,.9vw,11px)}
+.wildcard{min-height:clamp(58px,7vw,78px);padding:4px 7px}
+.wildcard p{font-size:9px;margin:1px 0 0}
+.soldier-art{width:clamp(58px,7.5vw,88px);height:clamp(62px,8vw,94px)}
+.class-choice{min-height:clamp(28px,3.3vw,37px);padding:4px 7px}
+.class-choice b{font-size:clamp(14px,1.55vw,18px)}
+.class-picker-footer{font-size:clamp(9px,1vw,12px);padding-top:6px}
+@media(max-width:600px){
+ .class-picker{inset:2.5%;padding:6px;gap:4px}
+ .class-picker-head{font-size:17px;padding-bottom:4px}
+ .class-picker-body{grid-template-columns:minmax(76px,26%) minmax(0,1fr);gap:5px}
+ .class-detail-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px}
+ .weapon-art{height:60px}
+ .attachment-item{min-height:27px;padding:1px}
+ .attachment-item img{width:22px;height:20px}
+ .attachment-item span{font-size:7px}
+ .secondary-row{min-height:34px;padding:1px 4px}
+ .secondary-art{height:32px}
+ .perk-row{min-height:30px;padding:1px 3px}
+ .perk-row>img{width:26px;height:26px}
+ .perk-row.equipment>img{width:23px;height:26px}
+ .perk-row b{font-size:8px}
+ .class-kicker{font-size:7px}
+ .wildcard{min-height:42px;padding:2px 4px}
+ .soldier-art{width:38px;height:44px}
+ .class-choice{min-height:25px;padding:3px}
+ .class-choice b{font-size:12px}
+ .class-picker-footer{font-size:7px;padding-top:3px}
+}
