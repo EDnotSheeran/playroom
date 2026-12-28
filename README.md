@@ -53,9 +53,9 @@ The production workflow deploys the `out/` directory to GitHub Pages only when a
 
 The repository project site uses:
 
-`https://ednotsheeran.github.io/games/`
+`https://ednotsheeran.github.io/playroom/`
 
-The build defaults to `NEXT_PUBLIC_BASE_PATH=/games`. In the repository settings, configure **Pages → Build and deployment → Source → GitHub Actions**.
+The build defaults to `NEXT_PUBLIC_BASE_PATH=/playroom`. In the repository settings, configure **Pages → Build and deployment → Source → GitHub Actions**.
 
 ## Future custom domain
 
@@ -63,7 +63,7 @@ When a custom domain is ready:
 
 1. Add the domain to GitHub Pages settings and create the required DNS records.
 2. Add a `public/CNAME` file containing the domain.
-3. Change the `NEXT_PUBLIC_BASE_PATH` value in `.github/workflows/deploy.yml` from `/games` to an empty string.
+3. Change the `NEXT_PUBLIC_BASE_PATH` value in `.github/workflows/deploy.yml` from `/playroom` to an empty string.
 
 The application and game folder structure do not need to change.
 
