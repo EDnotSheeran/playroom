@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
-  Clock3,
   Compass,
   FolderGit,
   Gamepad2,
@@ -16,7 +15,6 @@ import {
   Sparkles,
   Sun,
   Trophy,
-  Zap,
   Play,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
