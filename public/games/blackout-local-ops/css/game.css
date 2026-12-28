@@ -167,3 +167,7 @@
  .class-choice b{font-size:12px}
  .class-picker-footer{font-size:7px;padding-top:3px}
 }
+
+/* Three.js viewport canvas */
+.viewport canvas{display:block;width:100%;height:100%;background:#1b2224;}
+.viewport{overflow:hidden;isolation:isolate}
