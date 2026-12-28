@@ -46,9 +46,10 @@ const navigation = [
 
 type DashboardProps = {
   games: Game[];
+  version: string;
 };
 
-export function Dashboard({ games }: DashboardProps) {
+export function Dashboard({ games, version }: DashboardProps) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [activeItem, setActiveItem] = useState("Discover");
   const [search, setSearch] = useState("");
@@ -94,7 +95,7 @@ export function Dashboard({ games }: DashboardProps) {
               variant="outline"
               className="ml-auto border-sidebar-border px-1.5 font-mono text-[9px] text-muted-foreground"
             >
-              v0.1.0
+              v{version}
             </Badge>
           </Link>
 
