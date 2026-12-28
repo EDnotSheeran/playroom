@@ -22,6 +22,7 @@
   const modalKicker = document.getElementById("modal-kicker");
   const modalIcon = document.getElementById("modal-icon");
   const keepPlayingButton = document.getElementById("keep-playing");
+  const shareRecordButton = document.getElementById("share-record");
 
   let board = [];
   let score = 0;
@@ -114,6 +115,7 @@
 
   function showModal(kind) {
     modalElement.hidden = false;
+    shareRecordButton.hidden = score <= 0;
     if (kind === "win") {
       modalIcon.textContent = "✦";
       modalKicker.textContent = "MILESTONE UNLOCKED";
@@ -219,6 +221,7 @@
     hasWon = false;
     keepPlaying = false;
     movesMade = 0;
+    shareRecordButton.hidden = true;
     if (storage) {
       const previousStats = storage.getStats("2048");
       storage.saveStats("2048", {
@@ -265,6 +268,31 @@
   });
   document.getElementById("new-game").addEventListener("click", () => startNewGame());
   document.getElementById("modal-new-game").addEventListener("click", () => startNewGame(true));
+  shareRecordButton.addEventListener("click", async () => {
+    const basePath = window.location.pathname.split("/games/")[0];
+    const shareUrl = new URL(`${basePath}/share/record/`, window.location.origin);
+    shareUrl.searchParams.set("game", "2048");
+    shareUrl.searchParams.set("score", String(score));
+    shareUrl.searchParams.set("best", String(Math.max(best, score)));
+    const url = shareUrl.toString();
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "2048 record — PLAYROOM",
+          text: `My 2048 score is ${score.toLocaleString()}!`,
+          url
+        });
+      } else {
+        await navigator.clipboard.writeText(url);
+        shareRecordButton.textContent = "Link copied!";
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        shareRecordButton.textContent = "Copy the URL to share";
+      }
+    }
+  });
+
   keepPlayingButton.addEventListener("click", () => {
     keepPlaying = true;
     hideModal();
