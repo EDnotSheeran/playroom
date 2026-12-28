@@ -66,3 +66,23 @@
 .equipment{min-height:28px}.class-picker-footer{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #ffffff22;padding:8px 4px 0;font-size:clamp(9px,1.1vw,13px);color:#aaa;letter-spacing:.6px}
 .class-status{color:var(--orange);font-weight:800}
 @media(max-width:600px){.class-picker{inset:3%;padding:9px;gap:6px}.class-picker-body{grid-template-columns:minmax(85px,28%) 1fr;gap:7px}.class-detail-grid{grid-template-columns:1fr 1fr;gap:5px}.class-choice{padding:5px 4px}.class-picker-footer{font-size:8px}}
+
+
+/* Detailed illustrated loadout assets */
+.attachment-item{display:flex;align-items:center;gap:4px;min-width:0;background:#090d0ed9;border:1px solid #ffffff20;padding:3px 5px}
+.attachment-item svg{width:clamp(25px,3vw,42px);height:clamp(20px,2.6vw,34px);flex:0 0 auto;filter:drop-shadow(0 2px 3px #000)}
+.attachment-item span{font-size:clamp(8px,.95vw,11px);color:#c8c9c3}
+.attachment-list{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+.secondary-row{display:flex;align-items:center;gap:8px;min-height:55px;background:#0a0d0ed9;border:1px solid #ffffff18;padding:3px 8px}
+.secondary-art{width:58%;height:clamp(36px,5vw,62px);filter:drop-shadow(0 3px 4px #000)}
+.secondary-row b{font-size:clamp(9px,1vw,12px);color:#ddd}
+.perk-row{min-height:clamp(46px,6vw,66px);padding:4px 6px;background:linear-gradient(90deg,#101617d9,#080b0ccc);border:1px solid #ffffff18;border-radius:3px}
+.perk-row>svg{width:clamp(34px,5vw,56px);height:clamp(34px,5vw,56px);flex:0 0 auto;filter:drop-shadow(0 3px 5px #000)}
+.perk-row.equipment>svg{width:clamp(28px,3.8vw,42px);height:clamp(28px,3.8vw,42px);margin-right:8px}
+.perk-emblem{display:none}
+.wildcard{background:linear-gradient(100deg,#111716,#1d2220);border:1px solid #ffffff20;padding:5px 8px;margin-top:auto;min-height:clamp(62px,8vw,90px);overflow:hidden}
+.wildcard p{margin:3px 0 0;font-size:clamp(8px,1vw,11px);color:#a6aaa4}
+.soldier-art{width:clamp(54px,7vw,82px);height:clamp(58px,8vw,94px);align-self:end;filter:drop-shadow(0 0 4px #c45a1866)}
+.class-detail-grid{grid-template-columns:minmax(0,1.12fr) minmax(120px,.88fr)}
+.class-primary h3{font-size:clamp(15px,2vw,22px);letter-spacing:.5px}
+@media(max-width:600px){.attachment-item{padding:2px}.attachment-item span{font-size:7px}.secondary-row{min-height:40px}.perk-row{min-height:36px;padding:2px}.wildcard p{display:none}}
