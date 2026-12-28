@@ -40,36 +40,15 @@ const FAVORITES_KEY = "playroom:favorites";
 const PREFERENCES_KEY = "playroom:preferences";
 const LANGUAGE_KEY = "playroom:language";
 type Language = "en" | "pt-BR";
-const translations: Record<Language, Record<string, string>> = {
-  en: {},
-  "pt-BR": {
-    "Discover": "Descobrir", "My library": "Minha biblioteca", "Favorites": "Favoritos", "Achievements": "Conquistas",
-    "YOUR SPACE": "SEU ESPAÇO", "PREFERENCES": "PREFERÊNCIAS", "Settings": "Configurações",
-    "Search games...": "Buscar jogos...", "Search games": "Buscar jogos", "YOUR ARCADE": "SEU ARCADE",
-    "THE ARCADE IS YOURS": "O ARCADE É SEU", "Ready, player": "Preparado, jogador",
-    "Your next favorite game is just around the corner.": "Seu próximo jogo favorito está logo ali.",
-    "PERSONAL ARCADE": "ARCADE PESSOAL", "A NEW ERA OF PLAY": "UMA NOVA ERA DE DIVERSÃO",
-    "A world of games.": "Um mundo de jogos.", "One place to play.": "Um só lugar para jogar.",
-    "A growing collection of experiences, built one game at a time.": "Uma coleção crescente de experiências, construída jogo por jogo.",
-    "YOUR PERSONAL GAME LIBRARY": "SUA BIBLIOTECA PESSOAL DE JOGOS", "BUILT TO PLAY": "FEITO PARA JOGAR",
-    "YOUR PROGRESS": "SEU PROGRESSO", "SAVED FOR LATER": "SALVOS PARA DEPOIS", "THE COLLECTION": "A COLEÇÃO",
-    "Game library": "Biblioteca de jogos", "Your personal selection of games.": "Sua seleção pessoal de jogos.",
-    "Every game available in your PLAYROOM.": "Todos os jogos disponíveis no seu PLAYROOM.",
-    "Pick a game and jump right in.": "Escolha um jogo e comece a jogar.", "Clear search": "Limpar busca",
-    "UNLOCKED": "DESBLOQUEADA", "COMPLETE": "CONCLUÍDA", "Share achievement": "Compartilhar conquista",
-    "Your achievements await.": "Suas conquistas estão esperando.",
-    "Play a game to start unlocking achievements. Your progress will appear here automatically.": "Jogue para começar a desbloquear conquistas. Seu progresso aparecerá aqui automaticamente.",
-    "No matching favorites.": "Nenhum favorito encontrado.", "No favorites yet.": "Você ainda não tem favoritos.",
-    "No games found.": "Nenhum jogo encontrado.", "Your library starts here.": "Sua biblioteca começa aqui.",
-    "Tap the heart on any game card to save it here.": "Toque no coração de um jogo para salvá-lo aqui.",
-    "Try a different search term or clear your search.": "Tente outro termo ou limpe a busca.",
-    "Explore games": "Explorar jogos", "READY TO PLAY": "PRONTO PARA JOGAR", "HTML GAME": "JOGO HTML",
-    "Light appearance": "Tema claro", "Dark appearance": "Tema escuro", "Language": "Idioma", "Appearance": "Aparência",
-    "Close": "Fechar",
-  },
+import englishDictionary from "@/dictionaries/en.json";
+import portugueseDictionary from "@/dictionaries/pt-BR.json";
+
+const dictionaries: Record<Language, Record<string, string>> = {
+  en: englishDictionary,
+  "pt-BR": portugueseDictionary,
 };
 function translate(language: Language, value: string) {
-  return translations[language][value] ?? value;
+  return dictionaries[language][value] ?? value;
 }
 
 const navigation = [
