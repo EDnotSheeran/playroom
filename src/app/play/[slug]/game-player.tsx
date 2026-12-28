@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowLeft, Expand, ExternalLink, Gamepad2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { basePath } from "@/lib/site-config";
 
 type GamePlayerProps = {
   title: string;
@@ -21,7 +21,7 @@ export function GamePlayer({ title, gameUrl, iconUrl }: GamePlayerProps) {
             variant="ghost"
             aria-label="Back to library"
             onClick={() => {
-              window.location.href = "/";
+              window.location.href = basePath ? `${basePath}/` : "/";
             }}
           >
             <ArrowLeft className="size-4" />
