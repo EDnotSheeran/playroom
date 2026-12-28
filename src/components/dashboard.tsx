@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   ArrowUpRight,
   Clock3,
@@ -15,6 +16,7 @@ import {
   Sun,
   Trophy,
   Zap,
+  Play,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -25,11 +27,12 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import type { Game } from "@/lib/games";
+import { withBasePath } from "@/lib/site-config";
 
 const profileUrl = "https://github.com/EDnotSheeran";
 const avatarUrl = "https://avatars.githubusercontent.com/u/55529750?v=4";
@@ -41,7 +44,11 @@ const navigation = [
   { label: "Achievements", icon: Trophy },
 ];
 
-export function Dashboard() {
+type DashboardProps = {
+  games: Game[];
+};
+
+export function Dashboard({ games }: DashboardProps) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [activeItem, setActiveItem] = useState("Discover");
   const [search, setSearch] = useState("");
@@ -60,12 +67,12 @@ export function Dashboard() {
     window.localStorage.setItem("games-theme", nextTheme);
   };
 
-  const filteredNavigation = useMemo(
+  const filteredGames = useMemo(
     () =>
-      navigation.filter((item) =>
-        item.label.toLowerCase().includes(search.toLowerCase()),
+      games.filter((game) =>
+        game.title.toLowerCase().includes(search.trim().toLowerCase()),
       ),
-    [search],
+    [games, search],
   );
 
   return (
@@ -95,7 +102,7 @@ export function Dashboard() {
             YOUR SPACE
           </div>
           <nav className="flex flex-col gap-1" aria-label="Main navigation">
-            {filteredNavigation.map(({ label, icon: Icon }) => (
+            {navigation.map(({ label, icon: Icon }) => (
               <Button
                 key={label}
                 variant="ghost"
@@ -157,9 +164,7 @@ export function Dashboard() {
           <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-border/80 bg-background/90 px-5 backdrop-blur-xl sm:px-8 lg:px-12">
             <div className="font-mono text-[10px] tracking-[0.13em] text-muted-foreground">
               YOUR ARCADE <span className="mx-2 text-border">/</span>
-              <span className="text-foreground">
-                {activeItem.toUpperCase()}
-              </span>
+              <span className="text-foreground">{activeItem.toUpperCase()}</span>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="relative hidden w-[230px] sm:block">
@@ -167,8 +172,8 @@ export function Dashboard() {
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search navigation..."
-                  aria-label="Search navigation"
+                  placeholder="Search games..."
+                  aria-label="Search games"
                   className="h-9 border-border bg-card pl-9 text-xs placeholder:text-muted-foreground/70"
                 />
               </div>
@@ -216,7 +221,7 @@ export function Dashboard() {
                 variant="outline"
                 className="gap-2 rounded-full border-border px-3 py-1.5 font-mono text-[9px] font-normal tracking-[0.12em] text-muted-foreground"
               >
-                <span className="size-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" />{" "}
+                <span className="size-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" />
                 PERSONAL ARCADE
               </Badge>
             </section>
@@ -279,74 +284,118 @@ export function Dashboard() {
 
               <div className="flex items-center justify-between border-b border-border">
                 <div className="flex items-center gap-6">
-                  <button className="border-b-2 border-primary pb-3 text-xs font-medium text-foreground">
+                  <div className="border-b-2 border-primary pb-3 text-xs font-medium text-foreground">
                     All games{" "}
                     <span className="ml-1.5 font-mono text-[10px] text-muted-foreground">
-                      00
+                      {String(games.length).padStart(2, "0")}
                     </span>
-                  </button>
-                  <button
-                    className="pb-3 text-xs text-muted-foreground"
-                    disabled
-                  >
-                    Recently added
-                  </button>
+                  </div>
                 </div>
                 <span className="pb-3 font-mono text-[9px] tracking-wider text-muted-foreground">
-                  SORT BY{" "}
-                  <strong className="ml-1 font-medium text-foreground">
-                    FEATURED
-                  </strong>
+                  SORT BY <strong className="ml-1 font-medium text-foreground">TITLE</strong>
                 </span>
               </div>
 
-              <Card className="mt-5 rounded-xl border-dashed border-border bg-card/40 shadow-none">
-                <CardContent className="flex min-h-[245px] flex-col items-center justify-center px-5 py-10 text-center">
-                  <div className="mb-4 grid size-14 place-items-center rounded-2xl border border-border bg-muted text-primary">
-                    {search ? (
-                      <Search className="size-6" />
-                    ) : (
-                      <Gamepad2 className="size-7" />
-                    )}
-                  </div>
-                  <div className="mb-2 font-mono text-[9px] tracking-[0.18em] text-primary">
-                    {search ? "NO MATCHES" : "SOMETHING GOOD IS LOADING"}
-                  </div>
-                  <CardTitle className="text-lg tracking-[-0.03em]">
-                    {search ? "No games found." : "Your library starts here."}
-                  </CardTitle>
-                  <CardDescription className="mt-2 max-w-sm text-xs leading-5">
-                    {search
-                      ? "Try a different search term or clear your search."
-                      : "We're rebuilding the collection from the ground up. The first game is up next."}
-                  </CardDescription>
-                  {!search && (
-                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-                      <Badge
-                        variant="outline"
-                        className="gap-1.5 border-border text-[10px] font-normal text-muted-foreground"
-                      >
-                        <Zap className="size-3 text-primary" /> Independent
-                        games
-                      </Badge>
-                      <Badge
-                        variant="outline"
-                        className="gap-1.5 border-border text-[10px] font-normal text-muted-foreground"
-                      >
-                        <Clock3 className="size-3 text-primary" /> Pick up and
-                        play
-                      </Badge>
+              {filteredGames.length > 0 ? (
+                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {filteredGames.map((game) => (
+                    <Link
+                      key={game.slug}
+                      href={`/play/${game.slug}/`}
+                      className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Card className="h-full overflow-hidden rounded-xl border-border bg-card py-0 shadow-none transition-all duration-200 group-hover:-translate-y-1 group-hover:border-primary/40 group-hover:shadow-[0_12px_40px_color-mix(in_oklch,var(--primary)_8%,transparent)]">
+                        <div className="relative aspect-[16/9] overflow-hidden bg-muted">
+                          {game.cover ? (
+                            <img
+                              src={withBasePath(game.cover)}
+                              alt={`${game.title} cover`}
+                              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_45%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent_62%)] text-primary">
+                              <Gamepad2 className="size-14 stroke-[1.1]" />
+                            </div>
+                          )}
+                          <Badge className="absolute left-3 top-3 border-0 bg-background/85 font-mono text-[9px] text-foreground backdrop-blur">
+                            HTML GAME
+                          </Badge>
+                          <span className="absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                            <Play className="ml-0.5 size-4 fill-current" />
+                          </span>
+                        </div>
+                        <CardContent className="flex items-center gap-3 p-4">
+                          <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-muted">
+                            {game.icon ? (
+                              <img
+                                src={withBasePath(game.icon)}
+                                alt=""
+                                className="size-full object-cover"
+                              />
+                            ) : (
+                              <Gamepad2 className="size-5 text-primary" />
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <CardTitle className="truncate text-sm font-semibold">
+                              {game.title}
+                            </CardTitle>
+                            <span className="mt-1 block font-mono text-[9px] tracking-[0.1em] text-muted-foreground">
+                              READY TO PLAY
+                            </span>
+                          </span>
+                          <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <Card className="mt-5 rounded-xl border-dashed border-border bg-card/40 shadow-none">
+                  <CardContent className="flex min-h-[245px] flex-col items-center justify-center px-5 py-10 text-center">
+                    <div className="mb-4 grid size-14 place-items-center rounded-2xl border border-border bg-muted text-primary">
+                      {search ? (
+                        <Search className="size-6" />
+                      ) : (
+                        <Gamepad2 className="size-7" />
+                      )}
                     </div>
-                  )}
-                </CardContent>
-              </Card>
+                    <div className="mb-2 font-mono text-[9px] tracking-[0.18em] text-primary">
+                      {search ? "NO MATCHES" : "SOMETHING GOOD IS LOADING"}
+                    </div>
+                    <CardTitle className="text-lg tracking-[-0.03em]">
+                      {search ? "No games found." : "Your library starts here."}
+                    </CardTitle>
+                    <CardDescription className="mt-2 max-w-sm text-xs leading-5">
+                      {search
+                        ? "Try a different search term or clear your search."
+                        : "Add a game folder to public/games with an index.html file. It will appear here automatically after the next build."}
+                    </CardDescription>
+                    {!search && (
+                      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                        <Badge
+                          variant="outline"
+                          className="gap-1.5 border-border text-[10px] font-normal text-muted-foreground"
+                        >
+                          <Zap className="size-3 text-primary" /> Independent games
+                        </Badge>
+                        <Badge
+                          variant="outline"
+                          className="gap-1.5 border-border text-[10px] font-normal text-muted-foreground"
+                        >
+                          <Clock3 className="size-3 text-primary" /> Pick up and play
+                        </Badge>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
             </section>
 
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 font-mono text-[9px] tracking-[0.1em] text-muted-foreground/70">
               <span>© 2026 PLAYROOM</span>
               <span className="hidden sm:inline">
-                MADE FOR THE LOVE OF PLAY{" "}
-                <span className="text-primary">♥</span>
+                MADE FOR THE LOVE OF PLAY <span className="text-primary">♥</span>
               </span>
               <a
                 href={profileUrl}
