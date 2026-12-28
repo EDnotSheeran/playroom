@@ -1,4 +1,11 @@
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,10 +24,41 @@ const imageFor = (directory, baseName) => {
   return null;
 };
 
+const readAchievements = (directory, slug) => {
+  const manifestFile = path.join(directory, "achievements.json");
+  if (!existsSync(manifestFile) || !statSync(manifestFile).isFile()) {
+    return undefined;
+  }
+
+  try {
+    const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
+    if (!Array.isArray(manifest)) {
+      throw new Error("Expected an array of achievement definitions.");
+    }
+
+    const validAchievements = manifest.filter((item) =>
+      item &&
+      typeof item.id === "string" &&
+      typeof item.title === "string" &&
+      typeof item.description === "string" &&
+      Number.isFinite(item.target) &&
+      item.target > 0
+    );
+
+    if (validAchievements.length !== manifest.length) {
+      console.warn(`Some invalid achievement definitions were ignored for "${slug}".`);
+    }
+    return validAchievements;
+  } catch (error) {
+    console.warn(`Skipping achievement manifest for "${slug}": ${error.message}`);
+    return undefined;
+  }
+};
+
 const titleFromSlug = (slug) =>
   slug
     .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/\\b\\w/g, (character) => character.toUpperCase());
 
 mkdirSync(gamesDirectory, { recursive: true });
 mkdirSync(outputDirectory, { recursive: true });
@@ -37,16 +75,19 @@ const games = readdirSync(gamesDirectory, { withFileTypes: true })
       return null;
     }
 
+    const achievements = readAchievements(directory, entry.name);
+
     return {
       slug: entry.name,
       title: titleFromSlug(entry.name),
       entryPoint: `/games/${entry.name}/index.html`,
       cover: imageFor(directory, "cover"),
       icon: imageFor(directory, "icon"),
+      ...(achievements ? { achievements } : {}),
     };
   })
   .filter(Boolean)
   .sort((first, second) => first.title.localeCompare(second.title));
 
-writeFileSync(outputFile, `${JSON.stringify(games, null, 2)}\n`);
+writeFileSync(outputFile, `${JSON.stringify(games, null, 2)}\\n`);
 console.log(`Discovered ${games.length} game(s).`);
