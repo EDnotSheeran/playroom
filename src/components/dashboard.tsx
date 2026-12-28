@@ -48,6 +48,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { toast } from "@/components/ui/toast";
 import {
   Dialog,
   DialogClose,
@@ -203,12 +204,18 @@ export function Dashboard({ games, version }: DashboardProps) {
     );
   };
 
-  const toggleFavorite = (slug: string) => {
-    const nextFavorites = favorites.includes(slug)
+  const toggleFavorite = (slug: string, gameTitle: string) => {
+    const isFavorite = favorites.includes(slug);
+    const nextFavorites = isFavorite
       ? favorites.filter((item) => item !== slug)
       : [...favorites, slug];
     setFavorites(nextFavorites);
     window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(nextFavorites));
+    toast.add({
+      title: isFavorite ? t("Removed from favorites") : t("Added to favorites"),
+      description: gameTitle,
+      type: "success",
+    });
   };
 
   const searchedGames = useMemo(
@@ -463,7 +470,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                           <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
                         </CardContent>
                       </Link>
-                      <Button type="button" size="icon" variant="secondary" aria-label={favorites.includes(game.slug) ? `Remove ${game.title} from favorites` : `Add ${game.title} to favorites`} aria-pressed={favorites.includes(game.slug)} onClick={() => toggleFavorite(game.slug)} className="absolute right-3 top-3 z-10 size-9 rounded-full border border-border/70 bg-background/90 text-foreground shadow-md backdrop-blur hover:bg-background">
+                      <Button type="button" size="icon" variant="secondary" aria-label={favorites.includes(game.slug) ? `Remove ${game.title} from favorites` : `Add ${game.title} to favorites`} aria-pressed={favorites.includes(game.slug)} onClick={() => toggleFavorite(game.slug, game.title)} className="absolute right-3 top-3 z-10 size-9 rounded-full border border-border/70 bg-background/90 text-foreground shadow-md backdrop-blur hover:bg-background">
                         <Heart className={`size-4 ${favorites.includes(game.slug) ? "fill-primary text-primary" : ""}`} />
                       </Button>
                     </Card>
