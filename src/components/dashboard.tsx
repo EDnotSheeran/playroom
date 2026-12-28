@@ -18,7 +18,6 @@ import {
   Trophy,
   Zap,
   Play,
-  Star,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
