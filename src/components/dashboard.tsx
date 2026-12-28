@@ -10,6 +10,7 @@ import {
   LockKeyhole,
   Moon,
   Search,
+  Settings,
   Share2,
   Settings2,
   Sparkles,
@@ -37,6 +38,39 @@ const profileUrl = "https://github.com/EDnotSheeran";
 const avatarUrl = "https://avatars.githubusercontent.com/u/55529750?v=4";
 const FAVORITES_KEY = "playroom:favorites";
 const PREFERENCES_KEY = "playroom:preferences";
+const LANGUAGE_KEY = "playroom:language";
+type Language = "en" | "pt-BR";
+const translations: Record<Language, Record<string, string>> = {
+  en: {},
+  "pt-BR": {
+    "Discover": "Descobrir", "My library": "Minha biblioteca", "Favorites": "Favoritos", "Achievements": "Conquistas",
+    "YOUR SPACE": "SEU ESPAÇO", "PREFERENCES": "PREFERÊNCIAS", "Settings": "Configurações",
+    "Search games...": "Buscar jogos...", "Search games": "Buscar jogos", "YOUR ARCADE": "SEU ARCADE",
+    "THE ARCADE IS YOURS": "O ARCADE É SEU", "Ready, player": "Preparado, jogador",
+    "Your next favorite game is just around the corner.": "Seu próximo jogo favorito está logo ali.",
+    "PERSONAL ARCADE": "ARCADE PESSOAL", "A NEW ERA OF PLAY": "UMA NOVA ERA DE DIVERSÃO",
+    "A world of games.": "Um mundo de jogos.", "One place to play.": "Um só lugar para jogar.",
+    "A growing collection of experiences, built one game at a time.": "Uma coleção crescente de experiências, construída jogo por jogo.",
+    "YOUR PERSONAL GAME LIBRARY": "SUA BIBLIOTECA PESSOAL DE JOGOS", "BUILT TO PLAY": "FEITO PARA JOGAR",
+    "YOUR PROGRESS": "SEU PROGRESSO", "SAVED FOR LATER": "SALVOS PARA DEPOIS", "THE COLLECTION": "A COLEÇÃO",
+    "Game library": "Biblioteca de jogos", "Your personal selection of games.": "Sua seleção pessoal de jogos.",
+    "Every game available in your PLAYROOM.": "Todos os jogos disponíveis no seu PLAYROOM.",
+    "Pick a game and jump right in.": "Escolha um jogo e comece a jogar.", "Clear search": "Limpar busca",
+    "UNLOCKED": "DESBLOQUEADA", "COMPLETE": "CONCLUÍDA", "Share achievement": "Compartilhar conquista",
+    "Your achievements await.": "Suas conquistas estão esperando.",
+    "Play a game to start unlocking achievements. Your progress will appear here automatically.": "Jogue para começar a desbloquear conquistas. Seu progresso aparecerá aqui automaticamente.",
+    "No matching favorites.": "Nenhum favorito encontrado.", "No favorites yet.": "Você ainda não tem favoritos.",
+    "No games found.": "Nenhum jogo encontrado.", "Your library starts here.": "Sua biblioteca começa aqui.",
+    "Tap the heart on any game card to save it here.": "Toque no coração de um jogo para salvá-lo aqui.",
+    "Try a different search term or clear your search.": "Tente outro termo ou limpe a busca.",
+    "Explore games": "Explorar jogos", "READY TO PLAY": "PRONTO PARA JOGAR", "HTML GAME": "JOGO HTML",
+    "Light appearance": "Tema claro", "Dark appearance": "Tema escuro", "Language": "Idioma", "Appearance": "Aparência",
+    "Close": "Fechar",
+  },
+};
+function translate(language: Language, value: string) {
+  return translations[language][value] ?? value;
+}
 
 const navigation = [
   { label: "Discover", icon: Compass },
@@ -103,12 +137,21 @@ function readAchievements(games: Game[]): Achievement[] {
 
 export function Dashboard({ games, version }: DashboardProps) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [language, setLanguage] = useState<Language>("en");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const t = (value: string) => translate(language, value);
   const [activeItem, setActiveItem] = useState<NavigationItem>("Discover");
   const [search, setSearch] = useState("");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
 
   useEffect(() => {
+    const storedLanguage = window.localStorage.getItem(LANGUAGE_KEY);
+    const browserLanguage = navigator.language.toLowerCase().startsWith("pt") ? "pt-BR" : "en";
+    const initialLanguage: Language = storedLanguage === "pt-BR" || storedLanguage === "en" ? storedLanguage : browserLanguage;
+    setLanguage(initialLanguage);
+    document.documentElement.lang = initialLanguage;
+
     const preferences = readJson<{ theme?: "dark" | "light" }>(PREFERENCES_KEY, {});
     const savedTheme = preferences.theme ?? window.localStorage.getItem("games-theme");
     const nextTheme = savedTheme === "light" ? "light" : "dark";
@@ -129,6 +172,12 @@ export function Dashboard({ games, version }: DashboardProps) {
     window.addEventListener("storage", refreshLocalData);
     return () => window.removeEventListener("storage", refreshLocalData);
   }, [games]);
+
+  const changeLanguage = (nextLanguage: Language) => {
+    setLanguage(nextLanguage);
+    window.localStorage.setItem(LANGUAGE_KEY, nextLanguage);
+    document.documentElement.lang = nextLanguage;
+  };
 
   const toggleTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
@@ -181,7 +230,7 @@ export function Dashboard({ games, version }: DashboardProps) {
             </Badge>
           </Link>
 
-          <div className="mb-3 px-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">YOUR SPACE</div>
+          <div className="mb-3 px-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">{t("YOUR SPACE")}</div>
           <nav className="flex flex-col gap-1" aria-label="Main navigation">
             {navigation.map(({ label, icon: Icon }) => (
               <Button
@@ -205,10 +254,9 @@ export function Dashboard({ games, version }: DashboardProps) {
 
           <div className="mt-auto">
             <Separator className="mb-5 bg-sidebar-border" />
-            <div className="mb-3 px-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">PREFERENCES</div>
-            <Button variant="ghost" onClick={toggleTheme} className="h-11 w-full justify-start gap-3 rounded-lg px-3 text-[13px] text-muted-foreground">
-              {theme === "dark" ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}
-              {theme === "dark" ? "Light appearance" : "Dark appearance"}
+            <div className="mb-3 px-3 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">{t("PREFERENCES")}</div>
+            <Button variant="ghost" onClick={() => setSettingsOpen(true)} className="h-11 w-full justify-start gap-3 rounded-lg px-3 text-[13px] text-muted-foreground">
+              <Settings className="size-[17px]" /> {t("Settings")}
             </Button>
             <a href={profileUrl} target="_blank" rel="noreferrer" className="mt-5 flex items-center gap-3 rounded-xl border border-sidebar-border bg-card/60 p-3 transition-colors hover:bg-accent">
               <Avatar className="size-9"><AvatarImage src={avatarUrl} alt="EDnotSheeran" /><AvatarFallback>ED</AvatarFallback></Avatar>
@@ -228,20 +276,16 @@ export function Dashboard({ games, version }: DashboardProps) {
               <span className="font-heading text-base font-bold tracking-[-0.07em]">PLAY<span className="text-primary">ROOM</span></span>
             </Link>
             <div className="hidden font-mono text-[10px] tracking-[0.13em] text-muted-foreground lg:block">
-              YOUR ARCADE <span className="mx-2 text-border">/</span><span className="text-foreground">{activeItem.toUpperCase()}</span>
+              {t("YOUR ARCADE")} <span className="mx-2 text-border">/</span><span className="text-foreground">{activeItem.toUpperCase()}</span>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="relative hidden w-[230px] sm:block">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search games..." aria-label="Search games" className="h-9 border-border bg-card pl-9 text-xs placeholder:text-muted-foreground/70" />
+                <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search games...")} aria-label={t("Search games")} className="h-9 border-border bg-card pl-9 text-xs placeholder:text-muted-foreground/70" />
               </div>
-              <Button variant="outline" size="icon" className="size-9 border-border bg-card text-muted-foreground" onClick={toggleTheme} aria-label="Toggle color theme">
-                {theme === "dark" ? <Sun /> : <Moon />}
+              <Button variant="outline" size="icon" className="size-9 border-border bg-card text-muted-foreground" onClick={() => setSettingsOpen(true)} aria-label={t("Settings")}>
+                <Settings />
               </Button>
-              <a href={profileUrl} target="_blank" rel="noreferrer" className="relative ml-1">
-                <Avatar className="size-9 ring-2 ring-border"><AvatarImage src={avatarUrl} alt="EDnotSheeran GitHub profile" /><AvatarFallback>ED</AvatarFallback></Avatar>
-                <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-background bg-primary" />
-              </a>
             </div>
           </header>
 
@@ -257,11 +301,11 @@ export function Dashboard({ games, version }: DashboardProps) {
               <>
                 <section className="mb-7 flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <div className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground"><span className="h-px w-5 bg-primary" /> THE ARCADE IS YOURS</div>
-                    <h1 className="font-heading text-[clamp(2rem,5vw,2.875rem)] font-semibold leading-tight tracking-[-0.065em]">Ready, player<span className="text-primary">.</span></h1>
-                    <p className="mt-2 text-sm text-muted-foreground">Your next favorite game is just around the corner.</p>
+                    <div className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground"><span className="h-px w-5 bg-primary" /> {t("THE ARCADE IS YOURS")}</div>
+                    <h1 className="font-heading text-[clamp(2rem,5vw,2.875rem)] font-semibold leading-tight tracking-[-0.065em]">{t("Ready, player")}<span className="text-primary">.</span></h1>
+                    <p className="mt-2 text-sm text-muted-foreground">{t("Your next favorite game is just around the corner.")}</p>
                   </div>
-                  <Badge variant="outline" className="gap-2 rounded-full border-border px-3 py-1.5 font-mono text-[9px] font-normal tracking-[0.12em] text-muted-foreground"><span className="size-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" /> PERSONAL ARCADE</Badge>
+                  <Badge variant="outline" className="gap-2 rounded-full border-border px-3 py-1.5 font-mono text-[9px] font-normal tracking-[0.12em] text-muted-foreground"><span className="size-1.5 rounded-full bg-primary shadow-[0_0_10px_var(--primary)]" /> {t("PERSONAL ARCADE")}</Badge>
                 </section>
                 <Card className="relative isolate mb-9 min-h-[250px] overflow-hidden rounded-2xl border-border bg-card shadow-none sm:mb-12 sm:min-h-[285px]">
                   <div className="pointer-events-none absolute -right-12 -top-40 size-[440px] rounded-full bg-primary/10 blur-[100px]" />
@@ -273,10 +317,10 @@ export function Dashboard({ games, version }: DashboardProps) {
                     <span className="absolute bottom-4 left-2 text-xl text-primary">✳</span>
                   </div>
                   <CardContent className="relative z-10 flex min-h-[250px] flex-col items-start justify-center p-5 sm:min-h-[285px] sm:p-8 lg:p-10">
-                    <Badge className="mb-5 gap-1.5 border-0 bg-primary/10 px-2.5 py-1 font-mono text-[9px] font-normal tracking-[0.12em] text-primary hover:bg-primary/10"><Sparkles className="size-3" /> A NEW ERA OF PLAY</Badge>
-                    <h2 className="font-heading text-[clamp(1.8rem,4.5vw,2.7rem)] font-semibold leading-[1.08] tracking-[-0.06em]">A world of games.<br /><span className="text-primary">One place to play.</span></h2>
-                    <p className="mt-3 max-w-sm text-xs leading-6 text-muted-foreground">A growing collection of experiences, built one game at a time.</p>
-                    <div className="mt-6 flex flex-wrap items-center gap-2 font-mono text-[9px] tracking-[0.1em] text-muted-foreground sm:mt-7"><Gamepad2 className="size-4 text-primary" /> YOUR PERSONAL GAME LIBRARY <span className="mx-1 h-3 w-px bg-border" /> BUILT TO PLAY</div>
+                    <Badge className="mb-5 gap-1.5 border-0 bg-primary/10 px-2.5 py-1 font-mono text-[9px] font-normal tracking-[0.12em] text-primary hover:bg-primary/10"><Sparkles className="size-3" /> {t("A NEW ERA OF PLAY")}</Badge>
+                    <h2 className="font-heading text-[clamp(1.8rem,4.5vw,2.7rem)] font-semibold leading-[1.08] tracking-[-0.06em]">{t("A world of games.")}<br /><span className="text-primary">{t("One place to play.")}</span></h2>
+                    <p className="mt-3 max-w-sm text-xs leading-6 text-muted-foreground">{t("A growing collection of experiences, built one game at a time.")}</p>
+                    <div className="mt-6 flex flex-wrap items-center gap-2 font-mono text-[9px] tracking-[0.1em] text-muted-foreground sm:mt-7"><Gamepad2 className="size-4 text-primary" /> {t("YOUR PERSONAL GAME LIBRARY")} <span className="mx-1 h-3 w-px bg-border" /> {t("BUILT TO PLAY")}</div>
                   </CardContent>
                   <span className="absolute bottom-5 right-6 font-mono text-[10px] text-muted-foreground">01 <span className="text-muted-foreground/50">/ 01</span></span>
                 </Card>
@@ -286,10 +330,10 @@ export function Dashboard({ games, version }: DashboardProps) {
             <section>
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground"><span className="h-px w-5 bg-primary" /> {activeItem === "Achievements" ? "YOUR PROGRESS" : activeItem === "Favorites" ? "SAVED FOR LATER" : "THE COLLECTION"}</div>
-                  <h1 className="font-heading text-2xl font-semibold tracking-[-0.045em]">{activeItem === "Discover" ? "Game library" : activeItem}</h1>
+                  <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground"><span className="h-px w-5 bg-primary" /> {t(activeItem === "Achievements" ? "YOUR PROGRESS" : activeItem === "Favorites" ? "SAVED FOR LATER" : "THE COLLECTION")}</div>
+                  <h1 className="font-heading text-2xl font-semibold tracking-[-0.045em]">{t(activeItem === "Discover" ? "Game library" : activeItem)}</h1>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {activeItem === "Favorites" ? "Your personal selection of games." : activeItem === "Achievements" ? `${unlockedCount} of ${totalCount} achievements unlocked across your games.` : activeItem === "My library" ? "Every game available in your PLAYROOM." : "Pick a game and jump right in."}
+                    {activeItem === "Favorites" ? t("Your personal selection of games.") : activeItem === "Achievements" ? `${unlockedCount} of ${totalCount} achievements unlocked across your games.` : activeItem === "My library" ? t("Every game available in your PLAYROOM.") : t("Pick a game and jump right in.")}
                   </p>
                 </div>
                 {activeItem !== "Achievements" && (
@@ -313,12 +357,12 @@ export function Dashboard({ games, version }: DashboardProps) {
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <CardTitle className="text-sm">{achievement.title}</CardTitle>
-                                {achievement.unlocked && <Badge className="border-0 bg-primary/10 text-[9px] text-primary hover:bg-primary/10">UNLOCKED</Badge>}
+                                {achievement.unlocked && <Badge className="border-0 bg-primary/10 text-[9px] text-primary hover:bg-primary/10">{t("UNLOCKED")}</Badge>}
                               </div>
                               <p className="mt-1 text-xs leading-5 text-muted-foreground">{achievement.description}</p>
                               <div className="mt-3 flex items-center justify-between gap-2 font-mono text-[9px] text-muted-foreground">
                                 <span>{achievement.gameTitle}</span>
-                                <span>{achievement.unlocked ? "COMPLETE" : `${achievement.progress.toLocaleString()} / ${achievement.target.toLocaleString()}`}</span>
+                                <span>{achievement.unlocked ? t("COMPLETE") : `${achievement.progress.toLocaleString()} / ${achievement.target.toLocaleString()}`}</span>
                               </div>
                               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${achievement.unlocked ? 100 : percent}%` }} /></div>
                               {achievement.unlocked && (
@@ -326,7 +370,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                                   href={withBasePath(`/share/achievement/?game=${encodeURIComponent(achievement.gameSlug)}&achievement=${encodeURIComponent(achievement.id)}`)}
                                   className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80"
                                 >
-                                  <Share2 className="size-3.5" /> Share achievement
+                                  <Share2 className="size-3.5" /> {t("Share achievement")}
                                 </a>
                               )}
                             </div>
@@ -336,7 +380,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                     })}
                   </div>
                 ) : (
-                  <EmptyState icon="trophy" title="Your achievements await." description="Play a game to start unlocking achievements. Your progress will appear here automatically." />
+                  <EmptyState icon="trophy" title={t("Your achievements await.")} description={t("Play a game to start unlocking achievements. Your progress will appear here automatically.")} />
                 )
               ) : visibleGames.length > 0 ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:gap-5">
@@ -345,14 +389,14 @@ export function Dashboard({ games, version }: DashboardProps) {
                       <Link href={`/play/${game.slug}/`} className="group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <div className="relative aspect-[16/9] overflow-hidden bg-muted">
                           {game.cover ? <img src={withBasePath(game.cover)} alt={`${game.title} cover`} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_45%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent_62%)] text-primary"><Gamepad2 className="size-14 stroke-[1.1]" /></div>}
-                          <Badge className="absolute left-3 top-3 border-0 bg-background/85 font-mono text-[9px] text-foreground backdrop-blur">HTML GAME</Badge>
+                          <Badge className="absolute left-3 top-3 border-0 bg-background/85 font-mono text-[9px] text-foreground backdrop-blur">{t("HTML GAME")}</Badge>
                           <span className="absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100"><Play className="ml-0.5 size-4 fill-current" /></span>
                         </div>
                         <CardContent className="flex items-center gap-3 p-3.5 sm:p-4">
                           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-muted">{game.icon ? <img src={withBasePath(game.icon)} alt="" className="size-full object-cover" /> : <Gamepad2 className="size-5 text-primary" />}</span>
                           <span className="min-w-0 flex-1">
                             <CardTitle className="truncate text-sm font-semibold">{game.title}</CardTitle>
-                            <span className="mt-1 block font-mono text-[9px] tracking-[0.1em] text-muted-foreground">READY TO PLAY</span>
+                            <span className="mt-1 block font-mono text-[9px] tracking-[0.1em] text-muted-foreground">{t("READY TO PLAY")}</span>
                           </span>
                           <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
                         </CardContent>
@@ -366,10 +410,10 @@ export function Dashboard({ games, version }: DashboardProps) {
               ) : (
                 <EmptyState
                   icon={activeItem === "Favorites" ? "heart" : search ? "search" : "gamepad"}
-                  title={activeItem === "Favorites" ? (search ? "No matching favorites." : "No favorites yet.") : search ? "No games found." : "Your library starts here."}
-                  description={activeItem === "Favorites" ? "Tap the heart on any game card to save it here." : search ? "Try a different search term or clear your search." : "Add a game folder to public/games with an index.html file. It will appear here automatically after the next build."}
+                  title={t(activeItem === "Favorites" ? (search ? "No matching favorites." : "No favorites yet.") : search ? "No games found." : "Your library starts here.")}
+                  description={t(activeItem === "Favorites" ? "Tap the heart on any game card to save it here." : search ? "Try a different search term or clear your search." : "Add a game folder to public/games with an index.html file. It will appear here automatically after the next build.")}
                   action={activeItem === "Favorites" ? () => setActiveItem("Discover") : search ? () => setSearch("") : undefined}
-                  actionLabel={activeItem === "Favorites" ? "Explore games" : "Clear search"}
+                  actionLabel={t(activeItem === "Favorites" ? "Explore games" : "Clear search")}
                 />
               )}
             </section>
@@ -385,10 +429,40 @@ export function Dashboard({ games, version }: DashboardProps) {
             {navigation.map(({ label, icon: Icon }) => (
               <Button key={label} variant="ghost" onClick={() => { setActiveItem(label); setSearch(""); }} aria-current={activeItem === label ? "page" : undefined} className={`h-12 flex-col gap-1 rounded-full px-1 text-[9px] transition-colors ${activeItem === label ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/70"}`}>
                 <Icon className="size-[18px]" />
-                <span>{label}</span>
+                <span>{t(label)}</span>
               </Button>
             ))}
           </nav>
+
+          {settingsOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
+              <section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-6">
+                <div className="mb-6 flex items-start justify-between gap-4">
+                  <div>
+                    <div className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-primary"><Settings className="size-3.5" /> PLAYROOM</div>
+                    <h2 id="settings-title" className="font-heading text-xl font-semibold tracking-tight">{t("Settings")}</h2>
+                  </div>
+                  <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(false)} aria-label={t("Close")} className="size-8 text-muted-foreground">×</Button>
+                </div>
+                <div className="space-y-6">
+                  <div>
+                    <label htmlFor="playroom-language" className="mb-2 block text-sm font-medium">{t("Language")}</label>
+                    <select id="playroom-language" value={language} onChange={(event) => changeLanguage(event.target.value as Language)} className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      <option value="pt-BR">Português (Brasil)</option>
+                      <option value="en">English</option>
+                    </select>
+                  </div>
+                  <div>
+                    <p className="mb-2 text-sm font-medium">{t("Appearance")}</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button variant={theme === "light" ? "default" : "outline"} onClick={() => { if (theme === "dark") toggleTheme(); }} className="justify-center gap-2"><Sun className="size-4" /> {t("Light appearance")}</Button>
+                      <Button variant={theme === "dark" ? "default" : "outline"} onClick={() => { if (theme === "light") toggleTheme(); }} className="justify-center gap-2"><Moon className="size-4" /> {t("Dark appearance")}</Button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          )}
         </main>
       </div>
     </div>
