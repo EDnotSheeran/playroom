@@ -23,6 +23,7 @@ export function GamePlayer({ title, gameUrl, iconUrl }: GamePlayerProps) {
                 <Button
                   size="icon-lg"
                   variant="ghost"
+                  className="size-11"
                   aria-label="Back to library"
                   onClick={() => {
                     window.location.href = basePath ? `${basePath}/` : "/";
