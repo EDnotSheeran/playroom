@@ -21,7 +21,7 @@ export function GamePlayer({ title, gameUrl, iconUrl }: GamePlayerProps) {
             <TooltipTrigger
               render={
                 <Button
-                  size="icon"
+                  size="icon-lg"
                   variant="ghost"
                   aria-label="Back to library"
                   onClick={() => {
@@ -60,13 +60,14 @@ export function GamePlayer({ title, gameUrl, iconUrl }: GamePlayerProps) {
             }
             size="sm"
             variant="outline"
-            className="hidden h-7 items-center gap-1 px-2.5 text-[0.8rem] sm:inline-flex"
+            className="hidden min-h-11 items-center gap-1 px-3 text-[0.8rem] sm:inline-flex"
           >
             <ExternalLink className="size-3.5" />
             Open separately
           </Button>
           <Button
-            size="sm"
+            size="lg"
+            className="min-h-11 px-4"
             onClick={() => {
               const frame = document.getElementById("game-frame");
               if (frame instanceof HTMLIFrameElement) {
