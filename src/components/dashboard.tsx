@@ -380,7 +380,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                   </p>
                 </div>
                 {activeItem !== "Achievements" && (
-                  <Button variant="outline" size="sm" className="gap-2 border-border bg-card text-xs text-muted-foreground" onClick={() => setSearch("")}>
+                  <Button variant="outline" size="sm" className="min-h-11 gap-2 border-border bg-card px-3 text-xs text-muted-foreground" onClick={() => setSearch("")}>
                     <Settings2 className="size-3.5" /> {t("Clear search")}
                   </Button>
                 )}
