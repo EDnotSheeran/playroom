@@ -584,7 +584,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                     variant="outline"
                     className="grid w-full grid-cols-2"
                   >
-                    <ToggleGroupItem value="light" className="justify-center gap-2">
+                    <ToggleGroupItem value="light" className="h-11 min-h-11 flex-1 justify-center gap-2">
                       <Sun className="size-4" /> {t("Light appearance")}
                     </ToggleGroupItem>
                     <ToggleGroupItem value="dark" className="justify-center gap-2">
