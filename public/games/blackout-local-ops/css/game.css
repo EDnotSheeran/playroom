@@ -88,7 +88,7 @@
 @media(max-width:600px){.attachment-item{padding:2px}.attachment-item span{font-size:7px}.secondary-row{min-height:40px}.perk-row{min-height:36px;padding:2px}.wildcard p{display:none}}
 
 /* Project-owned class selection artwork */
-.viewport.class-select-active:before{content:"";position:absolute;z-index:1;inset:0;background:url("./img/class-select-bg.jpg") center/cover no-repeat;filter:blur(2px) saturate(.72) brightness(.66);transform:scale(1.025)}
+.viewport.class-select-active:before{content:"";position:absolute;z-index:1;inset:0;background:url("../img/class-select-bg.jpg") center/cover no-repeat;filter:blur(2px) saturate(.72) brightness(.66);transform:scale(1.025)}
 .viewport.class-select-active:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#080a0be8,#080a0b99 48%,#080a0bd9),linear-gradient(0deg,#080a0b99,transparent 30%,#080a0b66);pointer-events:none}
 .viewport.class-select-active canvas{position:relative;z-index:0}
 .viewport.class-select-active .hud{z-index:2;opacity:.25}
