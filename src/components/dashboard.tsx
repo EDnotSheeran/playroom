@@ -419,9 +419,9 @@ export function Dashboard({ games, version }: DashboardProps) {
               </a>
             </footer>
           </div>
-          <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-background/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.16)] backdrop-blur-xl lg:hidden" aria-label="Mobile navigation">
+          <nav className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-30 mx-auto grid max-w-[560px] grid-cols-4 rounded-full border border-border/80 bg-card/90 px-3 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.2)] backdrop-blur-2xl lg:hidden" aria-label="Mobile navigation">
             {navigation.map(({ label, icon: Icon }) => (
-              <Button key={label} variant="ghost" onClick={() => setActiveItem(label)} aria-current={activeItem === label ? "page" : undefined} className={`h-12 flex-col gap-1 rounded-lg px-1 text-[9px] ${activeItem === label ? "text-primary" : "text-muted-foreground"}`}>
+              <Button key={label} variant="ghost" onClick={() => setActiveItem(label)} aria-current={activeItem === label ? "page" : undefined} className={`h-12 flex-col gap-1 rounded-full px-1 text-[9px] transition-colors ${activeItem === label ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/70"}`}>
                 <Icon className="size-[18px]" />
                 <span>{label}</span>
               </Button>
