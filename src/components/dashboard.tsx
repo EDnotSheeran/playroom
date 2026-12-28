@@ -33,6 +33,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Separator } from "@/components/ui/separator";
 import type { Game } from "@/lib/games";
 import { withBasePath } from "@/lib/site-config";
@@ -468,10 +476,33 @@ export function Dashboard({ games, version }: DashboardProps) {
                 <div className="space-y-6">
                   <div>
                     <label htmlFor="playroom-language" className="mb-2 block text-sm font-medium">{t("Language")}</label>
-                    <select id="playroom-language" value={language} onChange={(event) => changeLanguage(event.target.value as Language)} className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      <option value="pt-BR">Português (Brasil)</option>
-                      <option value="en">English</option>
-                    </select>
+                    <Combobox
+                      value={language}
+                      onValueChange={(value) => {
+                        if (value === "pt-BR" || value === "en") {
+                          changeLanguage(value);
+                        }
+                      }}
+                      items={[
+                        { label: "Português (Brasil)", value: "pt-BR" },
+                        { label: "English", value: "en" },
+                      ]}
+                    >
+                      <ComboboxInput
+                        id="playroom-language"
+                        aria-label={t("Language")}
+                        placeholder={t("Select a language")}
+                        className="h-11 w-full rounded-lg border border-input bg-background text-sm"
+                        showTrigger
+                      />
+                      <ComboboxContent>
+                        <ComboboxEmpty>{t("No language found.")}</ComboboxEmpty>
+                        <ComboboxList>
+                          <ComboboxItem value="pt-BR">Português (Brasil)</ComboboxItem>
+                          <ComboboxItem value="en">English</ComboboxItem>
+                        </ComboboxList>
+                      </ComboboxContent>
+                    </Combobox>
                   </div>
                   <div>
                     <p className="mb-2 text-sm font-medium">{t("Appearance")}</p>
