@@ -4,12 +4,12 @@ You are working in the PLAYROOM repository. Follow the repository's shared agent
 
 ## Required context
 
-Before making changes:
+At the start of a task:
 
 1. Read the root `AGENTS.md`.
-2. Read `.agents/README.md`.
-3. Read `.agents/rules/project.md`.
-4. Read any task-specific instructions under `.github/instructions/`.
+2. Read `.agents/README.md` and `.agents/rules/project.md`.
+3. Read `.agents/memory/README.md` and scan `.agents/memory/decisions.md` for relevant decisions.
+4. Read applicable instructions under `.github/instructions/`.
 5. Load the most relevant skill under `.agents/skills/` before specialized work.
 
 ## Skill selection
@@ -22,6 +22,15 @@ Use the matching PLAYROOM skill when the task involves:
 - Keyboard, focus, contrast, touch targets, or screen-reader behavior: `playroom-accessibility-audit`.
 
 For UI component and animation tasks, also follow the existing shadcn and Motion skills where applicable.
+
+## Planning and memory
+
+- For substantial multi-step work, create a task plan from `.agents/planning/TEMPLATE.md`. Keep it concise and update its status as work progresses.
+- Do not create a plan file for a trivial one-file change.
+- Record durable, explicitly approved decisions in `.agents/memory/decisions.md`; never promote assumptions or suggestions to accepted decisions.
+- Preserve superseded decisions and link the replacement entry.
+- Do not store secrets, personal data, local absolute paths, or chat transcripts in repository memory.
+- When documentation conflicts, follow the conflict-resolution order in `.agents/memory/README.md` and ask the owner if authoritative sources disagree.
 
 ## Working agreement
 
@@ -38,14 +47,14 @@ For UI component and animation tasks, also follow the existing shadcn and Motion
 
 ## Validation
 
-Use the scripts defined in `package.json` when appropriate:
+Use scripts defined in `package.json` when appropriate:
 
 - `npm run lint`
 - `npm run build`
 
-The build runs `npm run catalog` through `prebuild`. Be aware that this may update the generated game catalog when game folders change. Review generated changes rather than discarding them blindly.
+The build runs `npm run catalog` through `prebuild`. Review generated catalog changes rather than discarding them blindly.
 
-When the local agent has terminal access, run the relevant checks yourself instead of routinely asking the project owner to execute them. If a check cannot be run, explain why and provide the exact command.
+When the local agent has terminal access, run relevant checks yourself instead of routinely asking the project owner to execute them. If a check cannot be run, explain why.
 
 ## Task completion
 
