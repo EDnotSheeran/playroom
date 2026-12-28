@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "slug": "2048",
+    "title": "2048",
+    "entryPoint": "/games/2048/index.html",
+    "cover": "/games/2048/cover.svg",
+    "icon": "/games/2048/icon.svg"
+  }
+]
