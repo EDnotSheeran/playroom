@@ -78,7 +78,7 @@ export function Dashboard({ games }: DashboardProps) {
   return (
     <div className="min-h-svh bg-background text-foreground">
       <div className="mx-auto flex min-h-svh w-full max-w-[1600px]">
-        <aside className="hidden w-[248px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-5 py-7 md:flex">
+        <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex xl:w-64 xl:px-5 xl:py-7">
           <Link
             href="/"
             className="mb-14 flex items-center gap-3 px-2"
@@ -161,8 +161,12 @@ export function Dashboard({ games }: DashboardProps) {
         </aside>
 
         <main className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-border/80 bg-background/90 px-5 backdrop-blur-xl sm:px-8 lg:px-12">
-            <div className="font-mono text-[10px] tracking-[0.13em] text-muted-foreground">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-background/90 px-4 backdrop-blur-xl sm:h-[72px] sm:px-6 lg:px-8 xl:px-10">
+            <Link href="/" className="flex shrink-0 items-center gap-2 lg:hidden" aria-label="Playroom home">
+              <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Gamepad2 className="size-[18px]" /></span>
+              <span className="font-heading text-base font-bold tracking-[-0.07em]">PLAY<span className="text-primary">ROOM</span></span>
+            </Link>
+            <div className="hidden font-mono text-[10px] tracking-[0.13em] text-muted-foreground lg:block">
               YOUR ARCADE <span className="mx-2 text-border">/</span>
               <span className="text-foreground">{activeItem.toUpperCase()}</span>
             </div>
@@ -204,13 +208,20 @@ export function Dashboard({ games }: DashboardProps) {
             </div>
           </header>
 
-          <div className="mx-auto max-w-[1320px] px-5 pb-7 pt-9 sm:px-8 sm:pt-11 lg:px-12">
+          <div className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 sm:pb-8 sm:pt-9 lg:px-8 xl:px-10 2xl:px-12">
+            <div className="mb-6 sm:hidden">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search games..." aria-label="Search games" className="h-11 border-border bg-card pl-9 text-sm" />
+              </div>
+            </div>
+
             <section className="mb-7 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <div className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-muted-foreground">
                   <span className="h-px w-5 bg-primary" /> THE ARCADE IS YOURS
                 </div>
-                <h1 className="font-heading text-4xl font-semibold tracking-[-0.065em] sm:text-[46px]">
+                <h1 className="font-heading text-[clamp(2rem,5vw,2.875rem)] font-semibold leading-tight tracking-[-0.065em]">
                   Ready, player<span className="text-primary">.</span>
                 </h1>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -226,9 +237,9 @@ export function Dashboard({ games }: DashboardProps) {
               </Badge>
             </section>
 
-            <Card className="relative isolate mb-12 min-h-[285px] overflow-hidden rounded-2xl border-border bg-card shadow-none">
+            <Card className="relative isolate mb-9 min-h-[250px] overflow-hidden rounded-2xl border-border bg-card shadow-none sm:mb-12 sm:min-h-[285px]">
               <div className="pointer-events-none absolute -right-12 -top-40 size-[440px] rounded-full bg-primary/10 blur-[100px]" />
-              <div className="pointer-events-none absolute right-[12%] top-1/2 hidden size-[220px] -translate-y-1/2 items-center justify-center md:flex">
+              <div className="pointer-events-none absolute right-[8%] top-1/2 hidden size-[220px] -translate-y-1/2 items-center justify-center xl:flex">
                 <div className="absolute h-[115px] w-[220px] rotate-[-28deg] rounded-[50%] border border-primary/25" />
                 <div className="absolute h-[210px] w-[165px] rotate-[42deg] rounded-[50%] border border-primary/20" />
                 <div className="grid size-32 rotate-[-9deg] place-items-center rounded-[34px] border border-primary/30 bg-primary/5 text-primary shadow-[0_0_70px_color-mix(in_oklch,var(--primary)_12%,transparent)]">
@@ -239,11 +250,11 @@ export function Dashboard({ games }: DashboardProps) {
                   ✳
                 </span>
               </div>
-              <CardContent className="relative z-10 flex min-h-[285px] flex-col items-start justify-center p-7 sm:p-10">
+              <CardContent className="relative z-10 flex min-h-[250px] flex-col items-start justify-center p-5 sm:min-h-[285px] sm:p-8 lg:p-10">
                 <Badge className="mb-5 gap-1.5 border-0 bg-primary/10 px-2.5 py-1 font-mono text-[9px] font-normal tracking-[0.12em] text-primary hover:bg-primary/10">
                   <Sparkles className="size-3" /> A NEW ERA OF PLAY
                 </Badge>
-                <h2 className="font-heading text-[34px] font-semibold leading-[1.08] tracking-[-0.06em] sm:text-[43px]">
+                <h2 className="font-heading text-[clamp(1.8rem,4.5vw,2.7rem)] font-semibold leading-[1.08] tracking-[-0.06em]">
                   A world of games.
                   <br />
                   <span className="text-primary">One place to play.</span>
@@ -251,7 +262,7 @@ export function Dashboard({ games }: DashboardProps) {
                 <p className="mt-3 max-w-sm text-xs leading-6 text-muted-foreground">
                   A growing collection of experiences, built one game at a time.
                 </p>
-                <div className="mt-7 flex items-center gap-2 font-mono text-[9px] tracking-[0.1em] text-muted-foreground">
+                <div className="mt-6 flex flex-wrap items-center gap-2 font-mono text-[9px] tracking-[0.1em] text-muted-foreground sm:mt-7">
                   <Gamepad2 className="size-4 text-primary" /> YOUR PERSONAL
                   GAME LIBRARY
                   <span className="mx-1 h-3 w-px bg-border" /> BUILT TO PLAY
@@ -297,7 +308,7 @@ export function Dashboard({ games }: DashboardProps) {
               </div>
 
               {filteredGames.length > 0 ? (
-                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-5 sm:grid-cols-2 xl:grid-cols-3 2xl:gap-5">
                   {filteredGames.map((game) => (
                     <Link
                       key={game.slug}
@@ -324,7 +335,7 @@ export function Dashboard({ games }: DashboardProps) {
                             <Play className="ml-0.5 size-4 fill-current" />
                           </span>
                         </div>
-                        <CardContent className="flex items-center gap-3 p-4">
+                        <CardContent className="flex items-center gap-3 p-3.5 sm:p-4">
                           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-muted">
                             {game.icon ? (
                               <img
@@ -408,6 +419,14 @@ export function Dashboard({ games }: DashboardProps) {
               </a>
             </footer>
           </div>
+          <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-background/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.16)] backdrop-blur-xl lg:hidden" aria-label="Mobile navigation">
+            {navigation.map(({ label, icon: Icon }) => (
+              <Button key={label} variant="ghost" onClick={() => setActiveItem(label)} aria-current={activeItem === label ? "page" : undefined} className={`h-12 flex-col gap-1 rounded-lg px-1 text-[9px] ${activeItem === label ? "text-primary" : "text-muted-foreground"}`}>
+                <Icon className="size-[18px]" />
+                <span>{label}</span>
+              </Button>
+            ))}
+          </nav>
         </main>
       </div>
     </div>
