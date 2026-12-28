@@ -23,7 +23,7 @@
       return;
     }
     list.innerHTML = pads.map((pad, slot) => {
-      const inputs = window.BlackoutGamepad.poll();
+      const inputs = window.BlackoutGamepad.inspect();
       const live = inputs.find((item) => item.index === pad.index);
       const axes = live ? live.axes.map((n) => n.toFixed(2)).join(" / ") : "—";
       const buttons = live ? live.buttons.map((v, i) => v ? i : null).filter((v) => v !== null).join(", ") : "";
