@@ -542,16 +542,15 @@ export function Dashboard({ games, version }: DashboardProps) {
                     {t("Language")}
                   </label>
                   <Combobox
-                    value={language}
+                    value={language === "pt-BR" ? "Português (Brasil)" : "English"}
                     onValueChange={(value) => {
-                      if (value === "pt-BR" || value === "en") {
-                        changeLanguage(value);
+                      if (value === "Português (Brasil)") {
+                        changeLanguage("pt-BR");
+                      } else if (value === "English") {
+                        changeLanguage("en");
                       }
                     }}
-                    items={[
-                      { label: "Português (Brasil)", value: "pt-BR" },
-                      { label: "English", value: "en" },
-                    ]}
+                    items={["Português (Brasil)", "English"]}
                   >
                     <ComboboxInput
                       id="playroom-language"
@@ -563,8 +562,8 @@ export function Dashboard({ games, version }: DashboardProps) {
                     <ComboboxContent>
                       <ComboboxEmpty>{t("No language found.")}</ComboboxEmpty>
                       <ComboboxList>
-                        <ComboboxItem value="pt-BR">Português (Brasil)</ComboboxItem>
-                        <ComboboxItem value="en">English</ComboboxItem>
+                        <ComboboxItem value="Português (Brasil)">Português (Brasil)</ComboboxItem>
+                        <ComboboxItem value="English">English</ComboboxItem>
                       </ComboboxList>
                     </ComboboxContent>
                   </Combobox>
