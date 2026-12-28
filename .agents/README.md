@@ -11,6 +11,7 @@ This directory contains model-agnostic guidance for AI agents working on PLAYROO
 
 ## PLAYROOM skills
 
+- `playroom-task-planning`: scope substantial requests and create implementation plans.
 - `playroom-add-game`: create or integrate a standalone browser game.
 - `playroom-feature-development`: implement application features and bug fixes.
 - `playroom-localization`: maintain locale dictionaries and translated UI.
