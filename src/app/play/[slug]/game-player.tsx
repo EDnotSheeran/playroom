@@ -3,6 +3,7 @@
 import { ArrowLeft, Expand, ExternalLink, Gamepad2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { basePath } from "@/lib/site-config";
 
 type GamePlayerProps = {
@@ -16,16 +17,23 @@ export function GamePlayer({ title, gameUrl, iconUrl }: GamePlayerProps) {
     <main className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
       <header className="z-10 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label="Back to library"
-            onClick={() => {
-              window.location.href = basePath ? `${basePath}/` : "/";
-            }}
-          >
-            <ArrowLeft className="size-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Back to library"
+                  onClick={() => {
+                    window.location.href = basePath ? `${basePath}/` : "/";
+                  }}
+                >
+                  <ArrowLeft className="size-4" />
+                </Button>
+              }
+            />
+            <TooltipContent>Back to library</TooltipContent>
+          </Tooltip>
           <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-muted">
             {iconUrl ? (
               <img
@@ -46,15 +54,17 @@ export function GamePlayer({ title, gameUrl, iconUrl }: GamePlayerProps) {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <a
-            href={gameUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden h-7 items-center gap-1 rounded-lg border border-border px-2.5 text-[0.8rem] font-medium transition-colors hover:bg-muted sm:inline-flex"
+          <Button
+            render={
+              <a href={gameUrl} target="_blank" rel="noreferrer" />
+            }
+            size="sm"
+            variant="outline"
+            className="hidden h-7 items-center gap-1 px-2.5 text-[0.8rem] sm:inline-flex"
           >
             <ExternalLink className="size-3.5" />
             Open separately
-          </a>
+          </Button>
           <Button
             size="sm"
             onClick={() => {
