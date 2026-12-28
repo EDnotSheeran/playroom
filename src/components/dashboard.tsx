@@ -346,9 +346,31 @@ export function Dashboard({ games, version }: DashboardProps) {
                         <motion.div key={`${achievement.gameSlug}:${achievement.id}`} variants={itemVariants} whileHover={prefersReducedMotion ? undefined : { y: -5, scale: 1.015 }} transition={springTransition}>
                         <Card className={`rounded-xl border-border bg-card shadow-none ${achievement.unlocked ? "border-primary/35 shadow-[0_0_28px_color-mix(in_oklch,var(--primary)_12%,transparent)]" : ""}`}>
                           <CardContent className="flex gap-3 p-4">
-                            <div className={`grid size-11 shrink-0 place-items-center rounded-xl border ${achievement.unlocked ? "border-primary/30 bg-primary/10 text-primary" : "border-border bg-muted text-muted-foreground"}`}>
-                              {achievement.unlocked ? <Trophy className="size-5" /> : <LockKeyhole className="size-5" />}
-                            </div>
+                            <motion.div
+                              className={`relative grid size-11 shrink-0 place-items-center rounded-xl border ${achievement.unlocked ? "border-primary/30 bg-primary/10 text-primary" : "border-border bg-muted text-muted-foreground"}`}
+                              initial={prefersReducedMotion || !achievement.unlocked ? false : { scale: 0.65, rotate: -18 }}
+                              animate={achievement.unlocked ? { scale: 1, rotate: 0 } : undefined}
+                              transition={springTransition}
+                            >
+                              {achievement.unlocked ? (
+                                <>
+                                  <Trophy className="size-5" />
+                                  {!prefersReducedMotion && (
+                                    <motion.span
+                                      aria-hidden="true"
+                                      className="pointer-events-none absolute -right-1 -top-1 text-primary"
+                                      initial={{ opacity: 0, scale: 0, rotate: -35 }}
+                                      animate={{ opacity: [0, 1, 0.85], scale: [0, 1.25, 1], rotate: [-35, 12, 0] }}
+                                      transition={{ duration: 0.65, delay: 0.18, ease: "easeOut" }}
+                                    >
+                                      <Sparkles className="size-4" />
+                                    </motion.span>
+                                  )}
+                                </>
+                              ) : (
+                                <LockKeyhole className="size-5" />
+                              )}
+                            </motion.div>
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <CardTitle className="text-sm">{achievement.title}</CardTitle>
@@ -359,7 +381,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                                 <span>{achievement.gameTitle}</span>
                                 <span>{achievement.unlocked ? t("COMPLETE") : `${achievement.progress.toLocaleString()} / ${achievement.target.toLocaleString()}`}</span>
                               </div>
-                              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${achievement.unlocked ? 100 : percent}%` }} /></div>
+                              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><motion.div className="h-full rounded-full bg-primary" initial={prefersReducedMotion ? false : { width: 0 }} animate={{ width: `${achievement.unlocked ? 100 : percent}%` }} transition={{ duration: prefersReducedMotion ? 0 : 0.7, delay: prefersReducedMotion ? 0 : 0.2, ease: "easeOut" }} /></div>
                               {achievement.unlocked && (
                                 <a
                                   href={withBasePath(`/share/achievement/?game=${encodeURIComponent(achievement.gameSlug)}&achievement=${encodeURIComponent(achievement.id)}`)}
