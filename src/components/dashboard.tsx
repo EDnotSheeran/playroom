@@ -32,7 +32,11 @@ import {
   CardDescription,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import {
   Combobox,
   ComboboxContent,
@@ -288,9 +292,19 @@ export function Dashboard({ games, version }: DashboardProps) {
               {t("YOUR ARCADE")} <span className="mx-2 text-border">/</span><span className="text-foreground">{t(activeItem).toUpperCase()}</span>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="relative hidden w-[230px] sm:block">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search games...")} aria-label={t("Search games")} className="h-9 border-border bg-card pl-9 text-xs placeholder:text-muted-foreground/70" />
+              <div className="hidden w-[230px] sm:block">
+                <InputGroup className="h-9 border-border bg-card">
+                  <InputGroupAddon>
+                    <Search />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={t("Search games...")}
+                    aria-label={t("Search games")}
+                    className="text-xs placeholder:text-muted-foreground/70"
+                  />
+                </InputGroup>
               </div>
               <Button variant="outline" size="icon" className="size-9 border-border bg-card text-muted-foreground" onClick={() => setSettingsOpen(true)} aria-label={t("Settings")}>
                 <Settings />
@@ -300,10 +314,18 @@ export function Dashboard({ games, version }: DashboardProps) {
 
           <div className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 sm:pb-8 sm:pt-9 lg:px-8 xl:px-10 2xl:px-12">
             <div className="mb-6 sm:hidden">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search games..." aria-label="Search games" className="h-11 border-border bg-card pl-9 text-sm" />
-              </div>
+              <InputGroup className="h-11 border-border bg-card">
+                <InputGroupAddon>
+                  <Search />
+                </InputGroupAddon>
+                <InputGroupInput
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={t("Search games...")}
+                  aria-label={t("Search games")}
+                  className="text-sm"
+                />
+              </InputGroup>
             </div>
 
             {activeItem === "Discover" && (
