@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -26,7 +26,7 @@ mkdirSync(gamesDirectory, { recursive: true });
 mkdirSync(outputDirectory, { recursive: true });
 
 const games = readdirSync(gamesDirectory, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+  .filter((entry) => entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "shared")
   .filter((entry) => /^[a-z0-9][a-z0-9_-]*$/i.test(entry.name))
   .map((entry) => {
     const directory = path.join(gamesDirectory, entry.name);
