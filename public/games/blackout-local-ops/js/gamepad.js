@@ -40,7 +40,7 @@
       axes: [cleanAxis(axes[0]), cleanAxis(axes[1]), cleanAxis(axes[2]), cleanAxis(axes[3])],
       buttons: current,
       justPressed,
-      fire: pressed(trigger, 0.22),
+      fire: pressed(trigger, 0.22) || pressed(buttons[5]),
       reload: pressed(buttons[2]),
       pause: Boolean(justPressed[9]),
     };
