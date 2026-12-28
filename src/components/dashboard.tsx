@@ -473,7 +473,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                         </CardContent>
                       </Link>
                       <Tooltip>
-                        <TooltipTrigger render={<Button type="button" size="icon" variant="secondary" aria-label={favorites.includes(game.slug) ? `Remove ${game.title} from favorites` : `Add ${game.title} to favorites`} aria-pressed={favorites.includes(game.slug)} onClick={() => toggleFavorite(game.slug, game.title)} className="absolute right-3 top-3 z-10 size-11 rounded-full border border-border/70 bg-background/90 text-foreground shadow-md backdrop-blur hover:bg-background" />}>
+                        <TooltipTrigger render={<Button type="button" size="icon" variant="secondary" aria-label={`${t(favorites.includes(game.slug) ? "Remove from favorites" : "Add to favorites")}: ${game.title}`} aria-pressed={favorites.includes(game.slug)} onClick={() => toggleFavorite(game.slug, game.title)} className="absolute right-3 top-3 z-10 size-11 rounded-full border border-border/70 bg-background/90 text-foreground shadow-md backdrop-blur hover:bg-background" />}>
                           <Heart className={`size-4 ${favorites.includes(game.slug) ? "fill-primary text-primary" : ""}`} />
                         </TooltipTrigger>
                         <TooltipContent>{t(favorites.includes(game.slug) ? "Remove from favorites" : "Add to favorites")}</TooltipContent>
