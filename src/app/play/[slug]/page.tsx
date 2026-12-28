@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import games from "@/data/games.json";
 import type { Game } from "@/lib/games";
+import { withBasePath } from "@/lib/site-config";
 import { GamePlayer } from "./game-player";
 
 const gameCatalog = games as Game[];
@@ -31,8 +32,8 @@ export default async function PlayGamePage({
   return (
     <GamePlayer
       title={game.title}
-      gameUrl={game.entryPoint}
-      iconUrl={game.icon}
+      gameUrl={withBasePath(game.entryPoint)}
+      iconUrl={game.icon ? withBasePath(game.icon) : null}
     />
   );
 }
