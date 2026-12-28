@@ -529,7 +529,7 @@ export function Dashboard({ games, version }: DashboardProps) {
                       variant="ghost"
                       size="icon"
                       aria-label={t("Close")}
-                      className="size-8 shrink-0 text-muted-foreground"
+                      className="size-11 shrink-0 text-muted-foreground"
                     >
                       ×
                     </Button>
