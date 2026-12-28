@@ -1,3 +1,23 @@
+# PLAYROOM Agent Guidance
+
+Before working in this repository, read:
+- `.agents/README.md`
+- `.agents/rules/project.md`
+- The relevant task-specific documentation under `docs/`
+- Any applicable skill under `.agents/skills/`
+
+These shared project rules apply to every coding agent and harness. Harness-specific instructions may add workflow details, but must not contradict these rules.
+
+## Agent operating principles
+
+- Inspect the current implementation before proposing or applying changes.
+- Prefer focused, reversible changes that preserve existing architecture.
+- Follow the package scripts and report only checks that were actually executed.
+- Keep source code, comments, documentation, and user-interface strings in English.
+- Do not deploy, publish releases, change versions, rewrite shared Git history, or force-push without explicit project-owner approval.
+- Do not change game mechanics as part of unrelated application work.
+- If an instruction is ambiguous or conflicts with project constraints, stop and ask the project owner.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -12,6 +32,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Next.js upgrade reminders
 
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+Upgrade reminders emitted by the project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
