@@ -14,10 +14,10 @@ function buildArena(map) {
   scene.fog = new THREE.Fog("#89918d", 13, 31);
 
   const materials = createArenaMaterials();
-  const ambient = new THREE.HemisphereLight("#c5d2d2", "#30312d", 2.0);
+  const ambient = new THREE.HemisphereLight("#e2ebee", "#68716c", 3.0);
   scene.add(ambient);
 
-  const sun = new THREE.DirectionalLight("#ffe0b4", 2.7);
+  const sun = new THREE.DirectionalLight("#fff0d8", 3.2);
   sun.position.set(-7, 13, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -26,6 +26,10 @@ function buildArena(map) {
   sun.shadow.camera.top = 18;
   sun.shadow.camera.bottom = -18;
   scene.add(sun);
+
+  const fill = new THREE.DirectionalLight("#c7d9e8", 1.25);
+  fill.position.set(8, 7, -9);
+  scene.add(fill);
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), materials.concrete);
   floor.rotation.x = -Math.PI / 2;
@@ -81,7 +85,7 @@ function ensureInstance(canvas, mapName, map) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.3;
 
   if (!sharedArena || sharedMapName !== mapName) {
     sharedArena = buildArena(map);

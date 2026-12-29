@@ -150,13 +150,20 @@ function loadSoldierAsset() {
       const center = new THREE.Vector3();
       bounds.getSize(size);
       bounds.getCenter(center);
-      const scale = size.y > 0 ? 1.8 / size.y : 1;
+      const scale = size.y > 0 ? 1.6 / size.y : 1;
       model.scale.setScalar(scale);
       model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
       model.traverse(object => {
         if (!object.isMesh) return;
         object.castShadow = true;
         object.receiveShadow = true;
+        if (object.material) {
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(surface => {
+            if ("roughness" in surface) surface.roughness = Math.max(0.62, surface.roughness ?? 0.8);
+            if ("metalness" in surface) surface.metalness = Math.min(0.22, surface.metalness ?? 0);
+          });
+        }
       });
       return model;
     });
