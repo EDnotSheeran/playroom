@@ -35,10 +35,14 @@
   let state = "ready";
   let frameId = 0;
   let lastFrame = 0;
+  let countdownTimer = 0;
+  let countdownGoTimer = 0;
+  let countdownValue = 3;
   let pointPause = 0;
   let playerMove = 0;
   let cpuSpeed = 360;
   let matchesPlayed = 0;
+  let pausedDuringCountdown = false;
 
   if (storage) storage.defineAchievements("ping-pong", achievements);
 
@@ -55,9 +59,9 @@
   function updateHud() {
     playerScoreElement.textContent = String(playerScore);
     cpuScoreElement.textContent = String(cpuScore);
-    const label = state === "running" ? "Pause" : state === "paused" ? "Resume" : state === "over" ? "Play again" : "Start match";
+    const label = state === "running" || state === "countdown" ? "Pause" : state === "paused" ? "Resume" : state === "over" ? "Play again" : "Start match";
     startButton.querySelector("span").textContent = label;
-    startButton.firstChild.textContent = state === "running" ? "Ⅱ " : "▶ ";
+    startButton.firstChild.textContent = state === "running" || state === "countdown" ? "Ⅱ " : "▶ ";
   }
 
   function showOverlay(icon, title, copy, buttonText) {
@@ -240,31 +244,77 @@
 
   function startMatch() {
     cancelAnimationFrame(frameId);
+    clearInterval(countdownTimer);
+    clearTimeout(countdownGoTimer);
     frameId = 0;
     playerScore = 0;
     cpuScore = 0;
     playerY = (HEIGHT - PADDLE_HEIGHT) / 2;
     cpuY = playerY;
     playerMove = 0;
-    resetBall();
-    state = "running";
-    hideOverlay();
-    setMessage("MATCH ON", "Return the ball. Send it wide to make the CPU move.");
+    countdownValue = 3;
+    ball = { x: WIDTH / 2, y: HEIGHT / 2, vx: 0, vy: 0 };
+    state = "countdown";
+    setMessage("GET READY", "The match begins in 3 seconds. Get your paddle in position.");
     updateHud();
-    ensureLoop();
+    draw();
+    beginCountdown();
+  }
+
+  function beginCountdown() {
+    state = "countdown";
+    overlayButton.hidden = true;
+    showOverlay(String(countdownValue), "Get ready!", "The match is about to begin.", "");
+    overlayButton.hidden = true;
+    updateHud();
+    countdownTimer = window.setInterval(() => {
+      countdownValue -= 1;
+      if (countdownValue > 0) {
+        overlayIcon.textContent = String(countdownValue);
+        return;
+      }
+      clearInterval(countdownTimer);
+      countdownTimer = 0;
+      overlayIcon.textContent = "GO!";
+      overlayTitle.textContent = "Play!";
+      overlayCopy.textContent = "Good luck!";
+      countdownGoTimer = window.setTimeout(() => {
+        countdownGoTimer = 0;
+        state = "running";
+        resetBall();
+        hideOverlay();
+        setMessage("MATCH ON", "Return the ball. Send it wide to make the CPU move.");
+        updateHud();
+        ensureLoop();
+      }, 450);
+    }, 1000);
   }
 
   function pauseMatch() {
-    if (state === "running" || state === "point") {
+    if (state === "running" || state === "point" || state === "countdown") {
+      const wasCountdown = state === "countdown";
+      if (wasCountdown) {
+        clearInterval(countdownTimer);
+        clearTimeout(countdownGoTimer);
+        countdownTimer = 0;
+        countdownGoTimer = 0;
+      }
       state = "paused";
       playerMove = 0;
       showOverlay("Ⅱ", "Match paused", "Your table is waiting. Ready when you are.", "Resume");
+      overlayButton.hidden = false;
       setMessage("PAUSED", "Press resume or Space to continue.");
+      pausedDuringCountdown = wasCountdown;
     } else if (state === "paused") {
-      state = "running";
-      hideOverlay();
-      setMessage("MATCH ON", "Return the ball. Send it wide to make the CPU move.");
-      ensureLoop();
+      if (pausedDuringCountdown) {
+        pausedDuringCountdown = false;
+        beginCountdown();
+      } else {
+        state = "running";
+        hideOverlay();
+        setMessage("MATCH ON", "Return the ball. Send it wide to make the CPU move.");
+        ensureLoop();
+      }
     }
     updateHud();
   }
@@ -294,7 +344,7 @@
   }
 
   function toggleMatch() {
-    if (state === "running" || state === "point" || state === "paused") pauseMatch();
+    if (state === "running" || state === "point" || state === "countdown" || state === "paused") pauseMatch();
     else startMatch();
   }
 
