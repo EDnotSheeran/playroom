@@ -1,0 +1,7 @@
+[
+  { "id": "first-fruit", "title": "First Bite", "description": "Collect your first fruit.", "target": 1 },
+  { "id": "snack-time", "title": "Snack Time", "description": "Collect 10 fruits in one run.", "target": 10 },
+  { "id": "long-snake", "title": "Long Snake", "description": "Reach a snake length of 20.", "target": 20 },
+  { "id": "high-score", "title": "High Scorer", "description": "Score 25 points in one run.", "target": 25 },
+  { "id": "snake-master", "title": "Snake Master", "description": "Score 50 points in one run.", "target": 50 }
+]
