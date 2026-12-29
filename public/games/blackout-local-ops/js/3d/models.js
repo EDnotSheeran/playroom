@@ -174,6 +174,7 @@ function loadSoldierAsset() {
 export function createSoldier(team = 0) {
   const soldier = new THREE.Group();
   soldier.userData.assetPhase = Math.random() * Math.PI * 2;
+  soldier.userData.walkBlend = 0;
   loadSoldierAsset().then(model => {
     const instance = model.clone(true);
     soldier.add(instance);
@@ -187,29 +188,39 @@ export function createSoldier(team = 0) {
   return soldier;
 }
 
-export function animateSoldier(soldier, movement, deltaSeconds) {
+export function animateSoldier(soldier, speed, deltaSeconds) {
   const animation = soldier.userData.animation;
-  if (!animation) {
-    if (soldier.userData.fallback) {
-      animateSoldier(soldier.userData.fallback, movement, deltaSeconds);
-      return;
-    }
-    soldier.userData.assetPhase += deltaSeconds * (movement > 0.025 ? 8.5 : 2.2);
-    const target = Math.min(1, movement * 4.5);
-    soldier.position.y = Math.abs(Math.sin(soldier.userData.assetPhase * 2)) * 0.025 * target;
+  const moving = Math.min(1, Math.max(0, speed) / 1.15);
+  const blend = THREE.MathUtils.damp(soldier.userData.walkBlend ?? 0, moving, 9, deltaSeconds);
+  soldier.userData.walkBlend = blend;
+
+  if (animation) {
+    animation.phase += deltaSeconds * (2.2 + moving * 8.5);
+    const swing = Math.sin(animation.phase) * 0.62 * blend;
+    animation.legs[0].rotation.x = swing;
+    animation.legs[1].rotation.x = -swing;
+    animation.arms[0].rotation.x = -swing * 0.72;
+    animation.arms[1].rotation.x = swing * 0.72;
+    soldier.position.y = Math.abs(Math.sin(animation.phase * 2)) * 0.045 * blend;
     return;
   }
 
-  const target = Math.min(1, movement * 4.5);
-  animation.phase += deltaSeconds * (movement > 0.025 ? 8.5 : 2.2);
-  const swing = Math.sin(animation.phase) * 0.48 * target;
-  animation.legs[0].rotation.x = swing;
-  animation.legs[1].rotation.x = -swing;
-  animation.arms[0].rotation.x = -swing * 0.62;
-  animation.arms[1].rotation.x = swing * 0.62;
-  soldier.position.y = Math.abs(Math.sin(animation.phase * 2)) * 0.025 * target;
-}
+  if (soldier.userData.fallback) {
+    animateSoldier(soldier.userData.fallback, speed, deltaSeconds);
+    return;
+  }
 
+  soldier.userData.assetPhase += deltaSeconds * (2.4 + moving * 9.5);
+  const phase = soldier.userData.assetPhase;
+  const bob = Math.abs(Math.sin(phase * 2)) * 0.055 * blend;
+  const stride = Math.sin(phase) * 0.035 * blend;
+  const sideSway = Math.sin(phase * 0.5) * 0.025 * blend;
+  soldier.position.y = bob;
+  soldier.rotation.x = -0.035 * blend + Math.cos(phase) * 0.012 * blend;
+  soldier.rotation.z = sideSway;
+  soldier.scale.y = 1 - Math.abs(Math.sin(phase * 2)) * 0.012 * blend;
+  soldier.scale.z = 1 + Math.abs(stride) * 0.12;
+}
 export function createFirstPersonWeapon() {
   const weapon = new THREE.Group();
   const metal = material("#343b3d", 0.32, 0.72);

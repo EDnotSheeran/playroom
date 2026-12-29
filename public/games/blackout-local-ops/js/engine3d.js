@@ -117,11 +117,13 @@ function syncActors(instance, players, currentPlayer, deltaSeconds) {
       instance.actors.set(index, actor);
     }
     const previous = actor.userData.lastPosition;
-    const movement = previous ? Math.hypot(player.x - previous.x, player.y - previous.z) : 0;
+    const distance = previous ? Math.hypot(player.x - previous.x, player.y - previous.z) : 0;
+    const speed = deltaSeconds > 0 ? distance / deltaSeconds : 0;
     actor.userData.lastPosition = { x: player.x, z: player.y };
-    actor.position.set(player.x, 0, player.y);
+    actor.position.x = player.x;
+    actor.position.z = player.y;
     actor.rotation.y = -player.a + Math.PI / 2;
-    animateSoldier(actor, movement, deltaSeconds);
+    animateSoldier(actor, speed, deltaSeconds);
     actor.visible = true;
   });
   for (const [index, actor] of instance.actors) {
