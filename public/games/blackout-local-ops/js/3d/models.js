@@ -1,11 +1,13 @@
 import * as THREE from "three";
 
-function makeArmorMaterial(color) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.18 });
+const UP = new THREE.Vector3(0, 1, 0);
+
+function material(color, roughness = 0.78, metalness = 0.08) {
+  return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
 
-function addBox(parent, size, position, material, rotation = [0, 0, 0]) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+function box(parent, size, position, surface, rotation = [0, 0, 0]) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), surface);
   mesh.position.set(...position);
   mesh.rotation.set(...rotation);
   mesh.castShadow = true;
@@ -14,58 +16,157 @@ function addBox(parent, size, position, material, rotation = [0, 0, 0]) {
   return mesh;
 }
 
-function addLimb(parent, from, to, radius, material) {
+function sphere(parent, radius, position, surface, scale = [1, 1, 1]) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 10, 8), surface);
+  mesh.position.set(...position);
+  mesh.scale.set(...scale);
+  mesh.castShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function cylinderBetween(parent, from, to, radius, surface, sides = 8) {
   const start = new THREE.Vector3(...from);
   const end = new THREE.Vector3(...to);
   const direction = new THREE.Vector3().subVectors(end, start);
   const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.82, radius, direction.length(), 8),
-    material
+    new THREE.CylinderGeometry(radius * 0.86, radius, direction.length(), sides),
+    surface
   );
   mesh.position.copy(start).add(end).multiplyScalar(0.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  mesh.quaternion.setFromUnitVectors(UP, direction.normalize());
   mesh.castShadow = true;
+  mesh.receiveShadow = true;
   parent.add(mesh);
+  return mesh;
+}
+
+function createArm(side, fabric, armor, glove) {
+  const pivot = new THREE.Group();
+  pivot.position.set(side * 0.29, 1.36, 0);
+  const elbow = [side * 0.08, -0.23, 0.035];
+  const wrist = [side * 0.1, -0.49, 0.08];
+
+  cylinderBetween(pivot, [0, 0, 0], elbow, 0.105, fabric);
+  sphere(pivot, 0.105, elbow, armor, [1, 1.05, 0.95]);
+  cylinderBetween(pivot, elbow, wrist, 0.082, fabric);
+  box(pivot, [0.13, 0.1, 0.12], [wrist[0], wrist[1] - 0.055, wrist[2] + 0.015], glove);
+  box(pivot, [0.19, 0.1, 0.16], [side * 0.04, -0.17, 0.015], armor, [0, 0, side * -0.08]);
+  return pivot;
+}
+
+function createLeg(side, trousers, armor, boot) {
+  const pivot = new THREE.Group();
+  pivot.position.set(side * 0.13, 0.86, 0);
+  const knee = [side * 0.015, -0.34, 0.015];
+  const ankle = [side * 0.025, -0.68, 0.025];
+
+  cylinderBetween(pivot, [0, 0, 0], knee, 0.115, trousers);
+  sphere(pivot, 0.105, knee, armor, [1.05, 0.9, 0.72]);
+  box(pivot, [0.14, 0.14, 0.045], [side * 0.015, -0.34, 0.09], armor);
+  cylinderBetween(pivot, knee, ankle, 0.09, trousers);
+  box(pivot, [0.17, 0.13, 0.25], [ankle[0], -0.68, 0.075], boot);
+  box(pivot, [0.18, 0.045, 0.26], [ankle[0], -0.735, 0.085], boot);
+  return pivot;
 }
 
 export function createSoldier(team = 0) {
-  const group = new THREE.Group();
-  const armor = makeArmorMaterial(team ? "#4b5960" : "#6b5948");
-  const dark = makeArmorMaterial("#202728");
-  const fabric = new THREE.MeshStandardMaterial({ color: "#333a36", roughness: 1 });
-  const skin = new THREE.MeshStandardMaterial({ color: "#8c725c", roughness: 0.9 });
-  const helmet = makeArmorMaterial("#343c39");
+  const soldier = new THREE.Group();
+  const palette = team
+    ? { armor: "#56636a", fabric: "#303a3e", accent: "#8b9a9d" }
+    : { armor: "#75634b", fabric: "#42463a", accent: "#b18a43" };
+  const armor = material(palette.armor, 0.7, 0.16);
+  const fabric = material(palette.fabric, 0.96);
+  const dark = material("#202729", 0.76, 0.24);
+  const accent = material(palette.accent, 0.68, 0.18);
+  const rubber = material("#171d1e", 0.95);
+  const skin = material("#806b59", 0.95);
+  const visor = new THREE.MeshStandardMaterial({
+    color: "#172326",
+    roughness: 0.24,
+    metalness: 0.5
+  });
 
-  addBox(group, [0.48, 0.58, 0.28], [0, 1.12, 0], armor);
-  addBox(group, [0.5, 0.2, 0.3], [0, 1.42, 0], dark);
-  addBox(group, [0.16, 0.22, 0.3], [0, 1.1, 0.16], dark);
-  addBox(group, [0.22, 0.25, 0.22], [0, 1.68, 0], skin);
-  addBox(group, [0.29, 0.14, 0.29], [0, 1.82, 0], helmet);
-  addBox(group, [0.34, 0.07, 0.34], [0, 1.75, 0.01], dark);
+  // Torso and layered plate carrier.
+  box(soldier, [0.48, 0.57, 0.28], [0, 1.12, 0], fabric);
+  box(soldier, [0.46, 0.4, 0.31], [0, 1.19, 0.035], armor);
+  box(soldier, [0.34, 0.27, 0.035], [0, 1.2, 0.205], dark);
+  box(soldier, [0.13, 0.18, 0.045], [-0.105, 1.2, 0.232], accent);
+  box(soldier, [0.13, 0.18, 0.045], [0.105, 1.2, 0.232], accent);
 
-  addLimb(group, [-0.29, 1.35, 0], [-0.38, 0.92, 0.04], 0.105, fabric);
-  addLimb(group, [0.29, 1.35, 0], [0.38, 0.92, 0.04], 0.105, fabric);
-  addLimb(group, [-0.13, 0.88, 0], [-0.15, 0.25, 0], 0.12, dark);
-  addLimb(group, [0.13, 0.88, 0], [0.15, 0.25, 0], 0.12, dark);
-  addBox(group, [0.2, 0.12, 0.34], [-0.15, 0.12, 0.04], dark);
-  addBox(group, [0.2, 0.12, 0.34], [0.15, 0.12, 0.04], dark);
+  // Pouches, radio and utility belt.
+  for (const side of [-1, 1]) {
+    box(soldier, [0.13, 0.16, 0.12], [side * 0.17, 1.02, 0.19], dark);
+    box(soldier, [0.11, 0.12, 0.1], [side * 0.18, 1.35, 0.16], armor);
+    box(soldier, [0.055, 0.12, 0.025], [side * 0.18, 1.35, 0.22], accent);
+  }
+  box(soldier, [0.5, 0.11, 0.31], [0, 0.84, 0], dark);
+  box(soldier, [0.1, 0.1, 0.035], [0, 0.84, 0.17], accent);
 
-  const pack = addBox(group, [0.3, 0.42, 0.16], [0, 1.18, -0.2], dark);
-  pack.rotation.x = -0.08;
-  addBox(group, [0.07, 0.22, 0.025], [0, 1.13, 0.31], makeArmorMaterial("#b18a43"));
-  return group;
+  // Neck, head, helmet and communications headset.
+  cylinderBetween(soldier, [0, 1.4, 0], [0, 1.53, 0], 0.09, skin);
+  sphere(soldier, 0.13, [0, 1.65, 0.015], skin, [0.88, 1.15, 0.82]);
+  sphere(soldier, 0.155, [0, 1.72, -0.005], dark, [1.08, 0.82, 1.02]);
+  box(soldier, [0.31, 0.105, 0.31], [0, 1.79, -0.005], armor);
+  box(soldier, [0.35, 0.045, 0.34], [0, 1.75, 0.015], dark);
+  box(soldier, [0.23, 0.035, 0.07], [0, 1.69, 0.14], visor);
+  for (const side of [-1, 1]) {
+    sphere(soldier, 0.055, [side * 0.145, 1.66, 0], dark, [0.75, 1.2, 1]);
+    cylinderBetween(soldier, [side * 0.17, 1.62, 0.01], [side * 0.12, 1.57, 0.12], 0.012, dark, 6);
+  }
+  box(soldier, [0.09, 0.035, 0.09], [0, 1.87, -0.01], accent);
+
+  // Backpack with radio antenna and shoulder straps.
+  box(soldier, [0.31, 0.42, 0.17], [0, 1.18, -0.22], dark);
+  box(soldier, [0.22, 0.2, 0.06], [0, 1.27, -0.32], fabric);
+  cylinderBetween(soldier, [0.12, 1.28, -0.24], [0.15, 1.68, -0.24], 0.012, dark, 6);
+  for (const side of [-1, 1]) {
+    box(soldier, [0.045, 0.48, 0.045], [side * 0.16, 1.17, 0.16], dark, [0, 0, side * -0.08]);
+  }
+
+  // Articulated arms and legs are exposed for lightweight movement animation.
+  const arms = [-1, 1].map(side => createArm(side, fabric, armor, rubber));
+  const legs = [-1, 1].map(side => createLeg(side, fabric, armor, rubber));
+  arms.forEach(arm => soldier.add(arm));
+  legs.forEach(leg => soldier.add(leg));
+
+  soldier.userData.animation = { arms, legs, phase: Math.random() * Math.PI * 2 };
+  return soldier;
+}
+
+export function animateSoldier(soldier, movement, deltaSeconds) {
+  const animation = soldier.userData.animation;
+  if (!animation) return;
+
+  const target = Math.min(1, movement * 4.5);
+  animation.phase += deltaSeconds * (movement > 0.025 ? 8.5 : 2.2);
+  const swing = Math.sin(animation.phase) * 0.48 * target;
+  animation.legs[0].rotation.x = swing;
+  animation.legs[1].rotation.x = -swing;
+  animation.arms[0].rotation.x = -swing * 0.62;
+  animation.arms[1].rotation.x = swing * 0.62;
+  soldier.position.y = Math.abs(Math.sin(animation.phase * 2)) * 0.025 * target;
 }
 
 export function createFirstPersonWeapon() {
   const weapon = new THREE.Group();
-  const metal = new THREE.MeshStandardMaterial({ color: "#343b3d", metalness: 0.72, roughness: 0.32 });
-  const polymer = new THREE.MeshStandardMaterial({ color: "#202526", roughness: 0.86 });
-  const sight = new THREE.MeshStandardMaterial({ color: "#111819", metalness: 0.5, roughness: 0.2 });
-  addBox(weapon, [0.12, 0.12, 0.72], [0.02, -0.02, -0.44], metal);
-  addBox(weapon, [0.14, 0.16, 0.24], [0.02, -0.12, -0.24], polymer);
-  addBox(weapon, [0.1, 0.25, 0.12], [0.02, -0.2, -0.28], polymer, [-0.18, 0, 0]);
-  addBox(weapon, [0.07, 0.2, 0.16], [0.02, 0.11, -0.43], sight);
-  addBox(weapon, [0.025, 0.035, 0.08], [0.02, 0.22, -0.43], metal);
+  const metal = material("#343b3d", 0.32, 0.72);
+  const polymer = material("#202526", 0.86);
+  const sight = material("#111819", 0.2, 0.5);
+  const grip = material("#292d2b", 0.92);
+
+  // Receiver, barrel, handguard, magazine and stock.
+  box(weapon, [0.12, 0.12, 0.72], [0.02, -0.02, -0.44], metal);
+  box(weapon, [0.055, 0.055, 0.35], [0.02, -0.015, -0.94], metal);
+  box(weapon, [0.14, 0.16, 0.24], [0.02, -0.12, -0.24], polymer);
+  box(weapon, [0.1, 0.25, 0.12], [0.02, -0.2, -0.28], grip, [-0.18, 0, 0]);
+  box(weapon, [0.1, 0.28, 0.16], [0.02, -0.25, -0.5], polymer, [-0.12, 0, 0]);
+  box(weapon, [0.07, 0.2, 0.16], [0.02, 0.11, -0.43], sight);
+  box(weapon, [0.025, 0.035, 0.08], [0.02, 0.22, -0.43], metal);
+  box(weapon, [0.16, 0.1, 0.18], [0.02, -0.015, -0.04], polymer);
+  box(weapon, [0.035, 0.035, 0.28], [-0.065, 0.005, -0.52], sight);
+  box(weapon, [0.035, 0.035, 0.28], [0.105, 0.005, -0.52], sight);
+
   weapon.position.set(0.34, -0.3, -0.52);
   weapon.rotation.set(-0.06, -0.12, -0.02);
   weapon.scale.setScalar(0.9);
