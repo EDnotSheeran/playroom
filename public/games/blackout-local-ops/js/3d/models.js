@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -70,7 +71,7 @@ function createLeg(side, trousers, armor, boot) {
   return pivot;
 }
 
-export function createSoldier(team = 0) {
+function createProceduralSoldier(team = 0) {
   const soldier = new THREE.Group();
   const palette = team
     ? { armor: "#56636a", fabric: "#303a3e", accent: "#8b9a9d" }
@@ -134,9 +135,63 @@ export function createSoldier(team = 0) {
   return soldier;
 }
 
+
+const soldierLoader = new GLTFLoader();
+let soldierAssetPromise;
+
+function loadSoldierAsset() {
+  if (!soldierAssetPromise) {
+    soldierAssetPromise = soldierLoader.loadAsync(
+      new URL("../../assets/3d/characters/soldier.glb", import.meta.url).href
+    ).then(gltf => {
+      const model = gltf.scene;
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      bounds.getSize(size);
+      bounds.getCenter(center);
+      const scale = size.y > 0 ? 1.8 / size.y : 1;
+      model.scale.setScalar(scale);
+      model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+      model.traverse(object => {
+        if (!object.isMesh) return;
+        object.castShadow = true;
+        object.receiveShadow = true;
+      });
+      return model;
+    });
+  }
+  return soldierAssetPromise;
+}
+
+export function createSoldier(team = 0) {
+  const soldier = new THREE.Group();
+  soldier.userData.assetPhase = Math.random() * Math.PI * 2;
+  loadSoldierAsset().then(model => {
+    const instance = model.clone(true);
+    soldier.add(instance);
+    soldier.userData.assetLoaded = true;
+  }).catch(error => {
+    console.error("BLACKOUT: failed to load soldier.glb; using procedural fallback.", error);
+    const fallback = createProceduralSoldier(team);
+    soldier.add(fallback);
+    soldier.userData.fallback = fallback;
+  });
+  return soldier;
+}
+
 export function animateSoldier(soldier, movement, deltaSeconds) {
   const animation = soldier.userData.animation;
-  if (!animation) return;
+  if (!animation) {
+    if (soldier.userData.fallback) {
+      animateSoldier(soldier.userData.fallback, movement, deltaSeconds);
+      return;
+    }
+    soldier.userData.assetPhase += deltaSeconds * (movement > 0.025 ? 8.5 : 2.2);
+    const target = Math.min(1, movement * 4.5);
+    soldier.position.y = Math.abs(Math.sin(soldier.userData.assetPhase * 2)) * 0.025 * target;
+    return;
+  }
 
   const target = Math.min(1, movement * 4.5);
   animation.phase += deltaSeconds * (movement > 0.025 ? 8.5 : 2.2);
