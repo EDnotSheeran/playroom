@@ -1,0 +1,6 @@
+[
+  { "id": "first-point", "title": "On the Board", "description": "Score your first point.", "target": 1 },
+  { "id": "three-point-run", "title": "Getting Warm", "description": "Win a match with at least 3 points.", "target": 3 },
+  { "id": "clean-match", "title": "Shutout", "description": "Win a match without conceding a point.", "target": 1 },
+  { "id": "five-matches", "title": "Regular Player", "description": "Play 5 matches.", "target": 5 }
+]
