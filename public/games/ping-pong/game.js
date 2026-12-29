@@ -69,6 +69,7 @@
     overlayTitle.textContent = title;
     overlayCopy.textContent = copy;
     overlayButton.textContent = buttonText;
+    overlayButton.hidden = false;
     overlay.hidden = false;
   }
 
