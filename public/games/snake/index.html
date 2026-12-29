@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d0b">
+  <meta name="description" content="Snake — um clássico arcade no PLAYROOM.">
+  <title>Snake — PLAYROOM</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../shared/playroom-storage.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="../../" aria-label="Voltar ao PLAYROOM"><span class="brand-mark">P</span><span>PLAY<span class="brand-accent">ROOM</span></span></a>
+      <span class="game-label"><span class="status-dot"></span> ARCADE ORIGINAL</span>
+    </header>
+    <section class="game-content" aria-labelledby="game-title">
+      <div class="intro">
+        <div class="eyebrow">ARCADE CLASSIC <span>/</span> 002</div>
+        <h1 id="game-title">SNAKE<span>.</span></h1>
+        <p class="subtitle">Collect. Grow. Don't bite your own tail.</p>
+      </div>
+      <div class="game-toolbar">
+        <div class="score-group">
+          <div class="score-card"><span class="score-label">SCORE</span><strong id="score">0</strong></div>
+          <div class="score-card"><span class="score-label">BEST</span><strong id="best">0</strong></div>
+        </div>
+        <button class="primary-button" id="start-button" type="button">▶ <span>Start game</span></button>
+      </div>
+      <div class="board-wrap">
+        <div class="board-heading"><span>THE GRID</span><span class="board-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> OR ARROWS</span></div>
+        <div class="board-frame">
+          <canvas id="game-board" width="600" height="600" role="img" aria-label="Tabuleiro do jogo Snake"></canvas>
+          <div class="board-overlay" id="overlay">
+            <span class="overlay-icon" id="overlay-icon">✳</span>
+            <strong id="overlay-title">Ready to play?</strong>
+            <p id="overlay-copy">Press start or use the arrow keys.</p>
+            <button class="primary-button" id="overlay-button" type="button">Start game</button>
+          </div>
+        </div>
+        <div class="game-message" id="game-message" role="status" aria-live="polite"><span class="message-kicker">HOW TO PLAY</span><p>Use the arrow keys or WASD to move. Eat the glowing fruit and avoid walls and your own tail.</p></div>
+      </div>
+      <div class="mobile-controls" aria-label="Controles direcionais">
+        <button type="button" data-direction="up" aria-label="Cima">↑</button>
+        <div class="horizontal-controls">
+          <button type="button" data-direction="left" aria-label="Esquerda">←</button>
+          <button type="button" data-direction="down" aria-label="Baixo">↓</button>
+          <button type="button" data-direction="right" aria-label="Direita">→</button>
+        </div>
+      </div>
+      <footer class="game-footer"><span>BUILT FOR THE LOVE OF PLAY <b>♥</b></span><span>PLAYROOM <i>×</i> SNAKE</span></footer>
+    </section>
+  </main>
+</body>
+</html>
