@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createArenaMaterials } from "./3d/materials.js";
-import { createSoldier, createFirstPersonWeapon } from "./3d/models.js";
+import { createSoldier, createFirstPersonWeapon, animateSoldier } from "./3d/models.js";
 
 const VIEW_FOV = 74;
 const WORLD_SCALE = 1;
@@ -101,7 +101,7 @@ function ensureInstance(canvas, mapName, map) {
   return instance;
 }
 
-function syncActors(instance, players, currentPlayer) {
+function syncActors(instance, players, currentPlayer, deltaSeconds) {
   const activeIds = new Set();
   players.forEach((player, index) => {
     if (player === currentPlayer || !player.alive) return;
@@ -112,8 +112,12 @@ function syncActors(instance, players, currentPlayer) {
       instance.scene.add(actor);
       instance.actors.set(index, actor);
     }
+    const previous = actor.userData.lastPosition;
+    const movement = previous ? Math.hypot(player.x - previous.x, player.y - previous.z) : 0;
+    actor.userData.lastPosition = { x: player.x, z: player.y };
     actor.position.set(player.x, 0, player.y);
     actor.rotation.y = -player.a + Math.PI / 2;
+    animateSoldier(actor, movement, deltaSeconds);
     actor.visible = true;
   });
   for (const [index, actor] of instance.actors) {
@@ -140,7 +144,10 @@ export function renderViewport(canvas, player, players, mapName, map) {
     player.y + Math.sin(player.a)
   );
   instance.camera.lookAt(look);
-  syncActors(instance, players, player);
+  const now = performance.now();
+  const deltaSeconds = instance.lastFrameTime ? Math.min((now - instance.lastFrameTime) / 1000, 0.05) : 0;
+  instance.lastFrameTime = now;
+  syncActors(instance, players, player, deltaSeconds);
   instance.renderer.render(instance.scene, instance.camera);
 }
 
