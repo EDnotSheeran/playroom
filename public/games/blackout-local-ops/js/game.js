@@ -54,7 +54,65 @@ function handleMenuGamepad(){
 }
 setInterval(handleMenuGamepad,70);
 function wallAt(x,y,map){let g=maps[map].grid,ix=Math.floor(x),iy=Math.floor(y);return iy<0||iy>=g.length||ix<0||ix>=g[0].length||g[iy][ix]==="1"}
+const ACTOR_RADIUS=0.28;
+function circleBlocked(x,y,map){
+ const grid=maps[map].grid;
+ const minX=Math.floor(x-ACTOR_RADIUS),maxX=Math.floor(x+ACTOR_RADIUS);
+ const minY=Math.floor(y-ACTOR_RADIUS),maxY=Math.floor(y+ACTOR_RADIUS);
+ for(let cy=minY;cy<=maxY;cy++)for(let cx=minX;cx<=maxX;cx++){
+  if(cy<0||cy>=grid.length||cx<0||cx>=grid[0].length||grid[cy][cx]!=="1")continue;
+  const nearestX=Math.max(cx,Math.min(x,cx+1)),nearestY=Math.max(cy,Math.min(y,cy+1));
+  const dx=x-nearestX,dy=y-nearestY;
+  if(dx*dx+dy*dy<ACTOR_RADIUS*ACTOR_RADIUS)return true;
+ }
+ return false;
+}
+function moveActor(actor,dx,dy,map){
+ const distance=Math.hypot(dx,dy),steps=Math.max(1,Math.ceil(distance/0.08));
+ const sx=dx/steps,sy=dy/steps;
+ for(let step=0;step<steps;step++){
+  const nextX=actor.x+sx;
+  if(!circleBlocked(nextX,actor.y,map))actor.x=nextX;
+  const nextY=actor.y+sy;
+  if(!circleBlocked(actor.x,nextY,map))actor.y=nextY;
+ }
+}
 function clearPath(a,b,map){let dx=b.x-a.x,dy=b.y-a.y,n=Math.ceil(Math.hypot(dx,dy)*8);for(let i=1;i<n;i++){let t=i/n;if(wallAt(a.x+dx*t,a.y+dy*t,map))return false}return true}
+function findBotWaypoint(bot,target,map){
+ const grid=maps[map].grid,rows=grid.length,cols=grid[0].length;
+ const startX=Math.floor(bot.x),startY=Math.floor(bot.y);
+ if(startY<0||startY>=rows||startX<0||startX>=cols)return null;
+ const key=target?Math.floor(target.x)+":"+Math.floor(target.y):"";
+ const nav=bot.nav;
+ if(nav&&nav.targetKey===key&&nav.cooldown>0&&nav.path?.length){
+  const next=nav.path[0],cx=next.x+0.5,cy=next.y+0.5;
+  if(Math.hypot(bot.x-cx,bot.y-cy)<0.22)nav.path.shift();
+  if(nav.path.length)return {x:nav.path[0].x+0.5,y:nav.path[0].y+0.5};
+ }
+ const queue=[{x:startX,y:startY}],seen=new Set([startY*cols+startX]),parent=new Map();
+ let best=null,bestScore=Infinity,found=null;
+ for(let head=0;head<queue.length;head++){
+  const cell=queue[head],cx=cell.x+0.5,cy=cell.y+0.5,dist=Math.hypot(target.x-cx,target.y-cy);
+  if(dist>=4.35&&dist<=5.8&&clearPath({x:cx,y:cy},target,map)){
+   const score=Math.abs(dist-4.9);
+   if(score<bestScore){bestScore=score;best=cell}
+   if(score<0.25){found=cell;break}
+  }
+  for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=cell.x+ox,ny=cell.y+oy,id=ny*cols+nx;
+   if(nx<0||ny<0||nx>=cols||ny>=rows||grid[ny][nx]!=="0"||seen.has(id))continue;
+   seen.add(id);parent.set(id,cell);queue.push({x:nx,y:ny});
+  }
+ }
+ const goal=found||best;
+ if(!goal)return null;
+ const path=[];let cursor=goal;
+ while(cursor.x!==startX||cursor.y!==startY){path.push(cursor);cursor=parent.get(cursor.y*cols+cursor.x);if(!cursor)break}
+ path.reverse();
+ bot.nav={targetKey:key,path,cooldown:0.65};
+ if(path.length)return {x:path[0].x+0.5,y:path[0].y+0.5};
+ return {x:bot.x,y:bot.y};
+}
 function spawn(i){const spots=[[1.5,1.5],[10.5,1.5],[1.5,3.5],[6.5,3.5],[1.5,5.5],[10.5,5.5],[2.5,7.5],[8.5,7.5],[5.5,9.5],[9.5,9.5]];return {x:spots[i%spots.length][0],y:spots[i%spots.length][1],a:[0,Math.PI,Math.PI/2,-Math.PI/2][i%4],hp:100,score:0,kills:0,deaths:0,ammo:30,mag:30,reload:0,fire:0,bot:i>=state.humans,alive:true,respawn:0,team:i%2,weapon:state.loadout}}
 
 const weaponSvg='<svg class="weapon-art" viewBox="0 0 560 190" role="img" aria-label="Rifle illustration"><defs><linearGradient id="rifleSteel" x2="0" y2="1"><stop stop-color="#d7d0b8"/><stop offset=".28" stop-color="#7d8078"/><stop offset=".58" stop-color="#343b3b"/><stop offset="1" stop-color="#171c1d"/></linearGradient><linearGradient id="rifleGlass"><stop stop-color="#8ca7a0"/><stop offset="1" stop-color="#172c30"/></linearGradient></defs><ellipse cx="286" cy="158" rx="230" ry="12" fill="#000" opacity=".5"/><path d="M22 77h92l22-17h92l13-15h145l20 16h64l23 13h43v28h-69l-23 17h-70l-18-17H211l-15 35h-48l-9-31H22z" fill="url(#rifleSteel)" stroke="#15191a" stroke-width="6"/><path d="M151 59h171v23H151zM326 66h87v15h-87zM39 80h98v9H39z" fill="#343a38"/><path d="M229 101h67l-8 69h-45z" fill="#252c2d" stroke="#111" stroke-width="5"/><path d="M244 108l-5 48m22-48-5 48m23-48-5 48" stroke="#aeb1a5" stroke-width="3"/><path d="M160 48h62v12h-62zM177 35h39v14h-39z" fill="#606966" stroke="#1c2222" stroke-width="4"/><path d="M183 35h26v-9h-26z" fill="url(#rifleGlass)" stroke="#a8c0b6" stroke-width="2"/><path d="M365 55l24-21h42l-8 22zM408 74h42v11h-42z" fill="#4d5552"/><path d="M88 76h42m-42 8h42m-42 8h42" stroke="#d6d0bb" stroke-width="3"/><circle cx="359" cy="75" r="6" fill="#d66b24"/><path d="M470 80h34v8h-34" fill="#1b2020"/></svg>';
@@ -155,8 +213,8 @@ function damage(p,amount,attacker){p.hp-=amount;if(p.hp<=0){p.deaths++;p.alive=f
 function fire(p,idx){if(p.fire>0||p.reload>0||!p.alive)return;if(p.ammo<=0){p.reload=1.2;return}p.ammo--;p.fire=.22;let best=null,bestD=99;for(let q of game.players){if(q===p||!q.alive)continue;if(state.mode===0&&q.team===p.team)continue;let dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-p.a;ang=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(ang)<.09&&d<bestD&&clearPath(p,q,state.map)){best=q;bestD=d}}if(best){damage(best,34,p);let el=$("#hit"+idx);if(el){el.style.opacity=1;setTimeout(()=>el.style.opacity=0,120)}}}
 function update(dt,pads){if(!game||paused)return;game.time-=dt;if(game.time<=0||game.players.some(p=>p.kills>=state.limit)){game.over=true;$("#roundMessage").innerHTML='MATCH COMPLETE<br><small style="font-size:18px">Press ENTER to return to menu</small>';$("#roundMessage").classList.remove("hidden");return}
  game.players.forEach((p,i)=>{p.fire=Math.max(0,p.fire-dt);p.reload=Math.max(0,p.reload-dt);if(p.reload===0&&p.ammo<p.mag)p.ammo=p.mag;if(!p.alive){p.respawn-=dt;if(p.respawn<=0){let s=spawn(i);Object.assign(p,{x:s.x,y:s.y,a:s.a,hp:100,alive:true,ammo:p.mag});}return}
- if(!p.bot){let c=controls[i],pad=pads[i],speed=3.0*dt;let forward=(keys[c.up]?1:0)-(keys[c.down]?1:0)-(pad?pad.axes[1]:0);let strafe=(keys[c.right]?1:0)-(keys[c.left]?1:0)+(pad?pad.axes[0]:0);let turn=(keys[c.turnR]?1:0)-(keys[c.turnL]?1:0)+(pad?pad.axes[2]:0);p.a+=turn*2.2*dt;let dx=(Math.cos(p.a)*forward+Math.cos(p.a+Math.PI/2)*strafe)*speed,dy=(Math.sin(p.a)*forward+Math.sin(p.a+Math.PI/2)*strafe)*speed;if(!wallAt(p.x+dx*1.8,p.y,state.map))p.x+=dx;if(!wallAt(p.x,p.y+dy*1.8,state.map))p.y+=dy;if((keys[c.fire]||(pad&&pad.fire))&&p.reload<=0)fire(p,i);if((keys[c.reload]||(pad&&pad.reload))&&p.reload<=0&&p.ammo<p.mag)p.reload=1.15}
- else{let targets=game.players.filter(q=>q!==p&&q.alive&&(state.mode!==0||q.team!==p.team));if(!targets.length)return;targets.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));let t=targets[0],ang=Math.atan2(t.y-p.y,t.x-p.x),diff=Math.atan2(Math.sin(ang-p.a),Math.cos(ang-p.a)),turn=(state.difficulty==="EASY"?1.1:state.difficulty==="HARD"?2.8:state.difficulty==="VETERAN"?3.5:1.8)*dt;p.a+=Math.max(-turn,Math.min(turn,diff));let d=Math.hypot(t.x-p.x,t.y-p.y),move=(state.difficulty==="EASY"?0.65:1.25)*dt;if(d>4.4){let nx=p.x+Math.cos(p.a)*move,ny=p.y+Math.sin(p.a)*move;if(!wallAt(nx,p.y,state.map))p.x=nx;if(!wallAt(p.x,ny,state.map))p.y=ny}if(Math.abs(diff)<.15&&d<8&&clearPath(p,t,state.map)&&Math.random()<(state.difficulty==="VETERAN"?.85:.42))fire(p,i)}
+ if(!p.bot){let c=controls[i],pad=pads[i],speed=3.0*dt;let forward=(keys[c.up]?1:0)-(keys[c.down]?1:0)-(pad?pad.axes[1]:0);let strafe=(keys[c.right]?1:0)-(keys[c.left]?1:0)+(pad?pad.axes[0]:0);let turn=(keys[c.turnR]?1:0)-(keys[c.turnL]?1:0)+(pad?pad.axes[2]:0);p.a+=turn*2.2*dt;let dx=(Math.cos(p.a)*forward+Math.cos(p.a+Math.PI/2)*strafe)*speed,dy=(Math.sin(p.a)*forward+Math.sin(p.a+Math.PI/2)*strafe)*speed;moveActor(p,dx,dy,state.map);if((keys[c.fire]||(pad&&pad.fire))&&p.reload<=0)fire(p,i);if((keys[c.reload]||(pad&&pad.reload))&&p.reload<=0&&p.ammo<p.mag)p.reload=1.15}
+ else{let targets=game.players.filter(q=>q!==p&&q.alive&&(state.mode!==0||q.team!==p.team));if(!targets.length)return;targets.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));let t=targets[0],ang=Math.atan2(t.y-p.y,t.x-p.x),diff=Math.atan2(Math.sin(ang-p.a),Math.cos(ang-p.a)),turn=(state.difficulty==="EASY"?1.1:state.difficulty==="HARD"?2.8:state.difficulty==="VETERAN"?3.5:1.8)*dt;p.a+=Math.max(-turn,Math.min(turn,diff));let d=Math.hypot(t.x-p.x,t.y-p.y),move=(state.difficulty==="EASY"?0.65:1.25)*dt;if(!p.nav||p.nav.targetKey!==Math.floor(t.x)+":"+Math.floor(t.y))p.nav=null;if(p.nav)p.nav.cooldown-=dt;let waypoint=d>4.5?findBotWaypoint(p,t,state.map):null;if(waypoint){let wa=Math.atan2(waypoint.y-p.y,waypoint.x-p.x),wd=Math.hypot(waypoint.x-p.x,waypoint.y-p.y);if(wd>0.12)moveActor(p,Math.cos(wa)*Math.min(move,wd),Math.sin(wa)*Math.min(move,wd),state.map)}if(Math.abs(diff)<.15&&d<8&&clearPath(p,t,state.map)&&Math.random()<(state.difficulty==="VETERAN"?.85:.42))fire(p,i)}
  });}
 // 3D scene rendering lives in js/engine3d.js.
 
